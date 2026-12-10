@@ -4,6 +4,8 @@ I tested Nanbeige4.3-3B and Nanbeige4.1-3B at 128K and 256K context on a single 
 
 The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT GGUF, 2.60 GiB) on a `sm_60`-tuned `llama.cpp` build is the clear standout. It ties `Q8_0` at 14/16 (87.5%) on the thinking eval, beats `Q6_K`, `Q5_K_M`, `IQ4_XS`, `IQ3_M`, `IQ3_S`, and `Nanbeige4.1-3B`, runs faster than every other `Nanbeige4.3-3B` quant, and fits 100% in 16 GB VRAM at both 128K (`q8_0/q8_0` KV) and 256K (`q4_0/q4_0` KV) while using under 1 GiB of host RAM.
 
+> **Practical ceiling on Pascal:** On a P100, `Nanbeige4.3-3B` is best kept at 16K to 32K (where it hits 22 to 60 tok/s). To run `Nanbeige4.3-3B` fast at 128K to 256K, you'd want a Tensor-Core GPU (`sm_80+`, such as an RTX 3090, 4090, or 5090 with 100 to 300+ TFLOPS of FP16 Tensor Cores, 10x to 20x more prefill compute than a P100).
+
 ## Test machine
 
 - **GPU:** NVIDIA Tesla P100 PCIe 16 GB (16,269 MiB usable, Pascal `sm_60`, 732 GB/s HBM2, no Tensor Cores, no `dp4a`, PCIe Gen2 x16)
