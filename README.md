@@ -109,7 +109,7 @@ Measured with `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` (`-fa 1 -ub 1024 -b 2048`
 | `llama-upstream` | `q8_0/q8_0` | 756.0 | 39.8 | 208.9 | 21.1 | 123.2 | 14.3 |
 | `llama-upstream` | `q4_0/q4_0` | 767.2 | 39.7 | 212.2 | 20.1 | 120.4 | 13.8 |
 | `build-upstream-fa` | `f8_e4m3/f8_e4m3` | 747.6 | 40.2 | 210.0 | 23.0 | - | - |
-| Speedup (`p100-fa` vs `upstream`) | `q4_0/q4_0` | 1.12x | 1.55x | 1.83x | 1.60x | 2.01x | 1.57x |
+| Speedup (`p100-fa` vs `upstream`) | `q4_0/q4_0` | 1.12x | 1.55x | 1.84x | 1.60x | 2.01x | 1.57x |
 
 Compiling with the extra `GGML_CUDA_FA_QUANTS` pairs also unlocks fast `q8_0/q4_0` FlashAttention, which is missing from the default `p100-moe` build.
 
@@ -291,11 +291,12 @@ Perplexity ran with `llama-perplexity` (`f16` KV, `-c 512`, 20 chunks) on a 50.6
 
 - Official `Q4_K_M`, `Q6_K`, `Q8_0`: [Nanbeige/Nanbeige4.3-3B-GGUF](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF)
 - Community `Q5_K_M`, `IQ4_XS`, `IQ3_M`, `IQ3_S`: [maternion/Nanbeige4.3-3B-GGUF](https://huggingface.co/maternion/Nanbeige4.3-3B-GGUF)
+- `dflash2` draft weights (`Q4_K_M`, `Q8_0`): [aj9o9/Nanbeige4.3-3B-Dflash2-GGUF](https://huggingface.co/aj9o9/Nanbeige4.3-3B-Dflash2-GGUF)
 - `Nanbeige4.1-3B-Q6_K_M`: [Mungert/Nanbeige4.1-3B-GGUF](https://huggingface.co/Mungert/Nanbeige4.1-3B-GGUF)
 
 ## Methodology and reproducing the tests
 
-Every number above comes from four reproducible stages in `scripts/` ([build_p100_fa.sh](scripts/build_p100_fa.sh), [bench_long_context.py](scripts/bench_long_context.py), [eval_quality.py](scripts/eval_quality.py)). Expand any section below for what each test runs, what it measures, and what to watch out for.
+Every number above comes from four reproducible stages in `scripts/` ([build_p100_fa.sh](scripts/build_p100_fa.sh), [bench_long_context.py](scripts/bench_long_context.py), [eval_quality.py](scripts/eval_quality.py)), with raw JSON outputs preserved in `results/`. Expand any section below for what each test runs, what it measures, and what to watch out for.
 
 <details>
 <summary>0. Engine build (<code>sm_60</code> with 9 FlashAttention KV pairs)</summary>
@@ -336,7 +337,9 @@ python3 scripts/bench_long_context.py \
   --lengths 4096 32000 105000
 ```
 
-Pass extra flags after `--extra` to test offload or speculative decoding (for example `--extra -ngl 40` or `--extra -nkvo`).
+Pass extra flags after `--extra` to test offload or speculative decoding:
+- Layer or KV offload: `--extra -ngl 40` or `--extra -nkvo`
+- `dflash2` on `build-p100-fa`: `--extra -md ./dflash2-Q4_K_M.gguf --spec-type draft-dflash --spec-draft-n-max 4 -ctkd q4_0 -ctvd q4_0` (use `--spec-type draft-dflash2` on upstream `llama.cpp`)
 
 </details>
 
@@ -388,5 +391,15 @@ Omit `--thinking` for the non-thinking pass.
 - **Watch for models that ignore `enable_thinking=False`.** `Nanbeige4.1-3B` ignored `enable_thinking=False` and burned 700+ thinking tokens before emitting final `content`. Under `max_tokens=128`, it scores 0/16 and misses the 4K needle in `content`, even though it retrieves the needle once given `max_tokens=1536`. Always inspect `reasoning_content` and `completion_tokens` alongside `content`.
 - **Wait for full process exit between sweep runs.** Running many configs back to back on the same port can race against a previous `llama-server` that has not released the socket yet, producing false `0/16` scores or `LOAD_FAIL` entries. Verify the previous process is dead before polling `/health`.
 - **Treat the 16-prompt eval as a regression check, not a leaderboard.** With 16 items, a 1-question flip is 6.25%. Use it alongside perplexity and needle retrieval to catch real drops (like `IQ3` at 56.2% or `Nanbeige4.1-3B` at 43.8%), not to over-interpret tiny differences.
+
+</details>
+
+<details>
+<summary>Raw JSON outputs in <code>results/</code></summary>
+
+- [results/128k_matrix.json](results/128k_matrix.json): full 128K server sweep across quants, KV pairs, `dflash2`, `ngram-cache`, and 105K deep-context runs.
+- [results/256k_matrix.json](results/256k_matrix.json): full 256K pure-VRAM, 160K/220K deep-context, and RAM offload (`-nkvo`, `-ot`, `-ngl`) runs.
+- [results/quality_eval_initial.json](results/quality_eval_initial.json): initial quality sweep (includes individual prompt outputs across all quants; its perplexity section used repeated synthetic filler and was superseded by the clean pass below).
+- [results/quality_and_perplexity_clean.json](results/quality_and_perplexity_clean.json): clean non-repeating 50.6 KB corpus perplexity across all 8 models and 9 KV formats, plus retries for the two startup timeouts and winning thinking-mode combos.
 
 </details>
