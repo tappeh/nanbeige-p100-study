@@ -153,8 +153,10 @@ def main() -> None:
             timings = data.get("timings", {})
             usage = data.get("usage", {})
             msg = data["choices"][0]["message"]
-            text = (msg.get("content") or "") + "\n" + (msg.get("reasoning_content") or "")
-            needle_ok = needle in text
+            content = msg.get("content") or ""
+            reasoning = msg.get("reasoning_content") or ""
+            content_hit = needle in content
+            reasoning_hit = needle in reasoning
 
             row = {
                 "target_tokens": length,
@@ -163,7 +165,8 @@ def main() -> None:
                 "pp_tps": round(timings.get("prompt_per_second", 0.0), 2),
                 "tg_tps": round(timings.get("predicted_per_second", 0.0), 2),
                 "wall_s": wall_s,
-                "needle_ok": needle_ok,
+                "needle_ok": content_hit,
+                "reasoning_needle_ok": reasoning_hit,
                 "vram_mib": vram,
                 "rss_mib": rss,
             }
@@ -171,7 +174,8 @@ def main() -> None:
             print(
                 f"[{length:6d}t] prompt={row['prompt_tokens']}  "
                 f"pp={row['pp_tps']:.1f} tok/s  tg={row['tg_tps']:.1f} tok/s  "
-                f"wall={wall_s:.1f}s  needle={'PASS' if needle_ok else 'FAIL'}  "
+                f"wall={wall_s:.1f}s  needle={'PASS' if content_hit else 'FAIL'}  "
+                f"reasoning_hit={reasoning_hit}  "
                 f"vram={vram} MiB  rss={rss} MiB",
                 flush=True,
             )
