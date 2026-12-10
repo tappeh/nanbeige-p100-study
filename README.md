@@ -12,6 +12,32 @@ The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT G
 - **OS and stack:** Ubuntu 26.04.1 LTS (Linux 7.0.0-44-generic), NVIDIA driver 580.196.07, CUDA 12.4.131
 - **Test date:** December 10, 2026
 
+## Quick Q&A
+
+**Which quant performed best on a 16 GB P100?**
+Official `Nanbeige4.3-3B-Q4_K_M` (2.60 GiB). Because it was trained with QAD + Online RL-QAT, it tied `Q8_0` at 14/16 (87.5%) in thinking mode, ran fastest across all 7 `Nanbeige4.3-3B` quants (46.2 tok/s at 4K, 22.2 at 32K, 8.9 at 105K), and fit 100% in VRAM at both 128K (`q8_0/q8_0` KV) and 256K (`q4_0/q4_0` KV).
+
+**Does 256K context actually fit in 16 GB VRAM without RAM offload?**
+Yes. `Nanbeige4.3-3B-Q4_K_M` with `q4_0/q4_0` KV and `-ub 512` used 15,579 MiB VRAM and 922 MiB host RAM, kept the same 14/16 (87.5%) thinking score, and passed needle retrieval (deepest tested run was 160K tokens on `IQ4_XS` at 6.3 tok/s, needle PASS).
+
+**Is offloading layers or KV cache to system RAM viable at 256K?**
+No. Moving even 4 of 44 layers to CPU (`-ngl 40`), offloading FFN layers (`-ot`), or placing KV in RAM (`-nkvo`) dropped decode speed by 6x to 37x (from 22.3 tok/s down to 0.6 to 3.6 tok/s).
+
+**How much faster is `Kmic-68/llama.cpp` (`p100-moe`) than upstream `llama.cpp`?**
+1.55x to 2.01x faster on `sm_60` across 0K to 32K prefill and decode. Compiling with extended `GGML_CUDA_FA_QUANTS` also unlocked fast `q8_0/q4_0` FlashAttention, which leaves ~2.4 to 3.1 GiB of VRAM free at 128K even with `Q8_0` or `Q6_K`.
+
+**Which KV cache formats run fast on Pascal?**
+`q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0`. Every 5-bit KV format (`q5_0`, `q5_1`) lost roughly 20% prefill speed on `sm_60` because the Pascal FlashAttention fast paths specialize `q8_0` and `q4_0`.
+
+**Does `dflash2` speculative decoding speed up long-context generation?**
+No. It helped at 4K (45.3 to 59.5 tok/s at `n-max=2`), then slowed 32K and 105K decode by 20% to 34%. On `sm_60`, `ggml-cuda/fattn.cu` leaves the in-place quantized VEC kernel whenever `Q->ne[1] > 2`, dequantizing all 44 KV layers to FP16 on every verification step.
+
+**How did `Nanbeige4.1-3B` and 3-bit `IQ3` quants hold up?**
+Poorly. `IQ3_M` and `IQ3_S` dropped to 56.2% on the eval and decoded slower than `Q4_K_M` because the P100 lacks `dp4a`. `Nanbeige4.1-3B` generated tokens 2x to 3x faster, but ignored `enable_thinking=False`, spent 4.3x more tokens per answer, and scored half as well (43.8% vs 87.5%).
+
+**How long does a cold prefill take at long context?**
+Because Nanbeige4.3-3B executes 44 full-attention layers with no sliding window and the P100 has no Tensor Cores, cold prefill took ~6 seconds at 4K, ~84 seconds at 32K, ~11 minutes at 105K, and ~24.6 minutes at 160K. Follow-up turns reuse the cached prefix in slot 0.
+
 ## Summary of top configurations
 
 | Profile | Model and quant | KV cache (`K/V`) | Peak VRAM | Peak RAM | 4K (`pp` / `tg`) | 32K (`pp` / `tg`) | Deep context (`pp` / `tg`) | Eval (no-think / think) |
