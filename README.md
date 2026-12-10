@@ -12,9 +12,9 @@ The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT G
 - **OS and stack:** Ubuntu 26.04.1 LTS (Linux 7.0.0-44-generic), NVIDIA driver 580.196.07, CUDA 12.4.131
 - **Test date:** December 10, 2026
 
-## Quick recommendations
+## Summary of top configurations
 
-| Goal | Model and quant | KV cache (`K/V`) | Peak VRAM | Peak RAM | 4K (`pp` / `tg`) | 32K (`pp` / `tg`) | Deep context (`pp` / `tg`) | Eval (no-think / think) |
+| Profile | Model and quant | KV cache (`K/V`) | Peak VRAM | Peak RAM | 4K (`pp` / `tg`) | 32K (`pp` / `tg`) | Deep context (`pp` / `tg`) | Eval (no-think / think) |
 | :--- | :--- | :---: | ---: | ---: | :---: | :---: | :---: | :---: |
 | Best overall at 128K | `Nanbeige4.3-3B-Q4_K_M` | `q8_0 / q8_0` | 15,215 MiB | 965 MiB | 699 / 46.2 | 360 / 22.2 | 105K: 158 / 8.9 | 68.8% / 87.5% |
 | 128K with ~3 GiB VRAM free | `Nanbeige4.3-3B-Q8_0` (or `Q6_K`) | `q8_0 / q4_0` | 13,847 MiB (13,167) | 997 MiB (1,082) | 717 / 38.7 (687 / 42.1) | 357 / 20.6 (354 / 21.3) | 105K (`Q6_K`): 159 / 9.0 | 68.8% / 87.5% (81.2% `Q6_K`) |
@@ -22,39 +22,7 @@ The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT G
 | Short context (<8K) max decode | `Nanbeige4.3-3B-Q4_K_M` + `dflash2-Q4_K_M` | `q4_0 / q4_0` | 10,979 MiB | 1,464 MiB | 586 / 59.5 (`n-max=2`) | 329 / 17.9 (slower) | 105K: 157 / 5.9 (-34%) | Same |
 | 256K raw speed only (weak quality) | `Nanbeige4.1-3B-Q6_K_M` | `q8_0 / q8_0` | 12,133 MiB | 883 MiB | 914 / 86.6 | 1,041 / 44.0 | 220K: 260 / 8.1 | N/A / 43.8% |
 
-All numbers above use the custom `p100-moe` FlashAttention build (`build-p100-fa`). Speeds are in tokens/sec (`pp` = prompt processing, `tg` = token generation).
-
-### Copy-paste launch commands
-
-**128K overall winner (`Q4_K_M`, full `q8_0/q8_0` KV, 15.2 GiB VRAM, <1 GiB RAM):**
-
-```bash
-./build-p100-fa/bin/llama-server \
-  -m ./Nanbeige4.3-3B-Q4_K_M.gguf \
-  -a nanbeige -ngl 99 -np 1 --fit off --cache-ram 0 \
-  -fa on -ctk q8_0 -ctv q8_0 -c 131072 -b 2048 -ub 1024 \
-  --timeout 2400 --host 0.0.0.0 --port 8080
-```
-
-**128K with `Q8_0` (or `Q6_K`) and ~2.4 to 3.1 GiB VRAM headroom (`q8_0/q4_0` KV):**
-
-```bash
-./build-p100-fa/bin/llama-server \
-  -m ./Nanbeige4.3-3B-Q8_0.gguf \
-  -a nanbeige -ngl 99 -np 1 --fit off --cache-ram 0 \
-  -fa on -ctk q8_0 -ctv q4_0 -c 131072 -b 2048 -ub 1024 \
-  --timeout 2400 --host 0.0.0.0 --port 8080
-```
-
-**256K pure VRAM (`Q4_K_M`, `q4_0/q4_0` KV, 15.6 GiB VRAM, <1 GiB RAM):**
-
-```bash
-./build-p100-fa/bin/llama-server \
-  -m ./Nanbeige4.3-3B-Q4_K_M.gguf \
-  -a nanbeige -ngl 99 -np 1 --fit off --cache-ram 0 \
-  -fa on -ctk q4_0 -ctv q4_0 -c 262144 -b 2048 -ub 512 \
-  --timeout 2400 --host 0.0.0.0 --port 8080
-```
+All numbers above use the custom `p100-moe` FlashAttention build (`build-p100-fa`) with `-ngl 99 -np 1 --fit off --cache-ram 0 -fa on -b 2048` (`-ub 1024` at 128K, `-ub 512` at 256K). Speeds are in tokens/sec (`pp` = prompt processing, `tg` = token generation).
 
 ## Why Nanbeige4.3-3B eats so much KV cache
 
@@ -99,7 +67,7 @@ Measured with `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` (`build-p100-fa`):
 | Batch (`-ub 2048`) | `-b 4096` | 800.3 | 61.7 | 364.0 | 31.8 | Higher | Higher |
 | CPU threads (`-ub 1024`) | `-t 4 / 8 / 12` | 798 / 798 / 803 | 62.0 / 61.9 / 61.6 | - | - | Identical | Identical |
 
-`-ub 2048` actually runs slightly slower than `-ub 1024` while doubling `CUDA_Host` RAM to 608 MiB and burning an extra 352 MiB of VRAM. Use `-ub 1024` for 128K and `-ub 512` for 256K.
+`-ub 2048` runs slightly slower than `-ub 1024` while doubling `CUDA_Host` RAM to 608 MiB and adding 352 MiB of VRAM overhead. `-ub 1024` peaked on throughput at 128K, while `-ub 512` gave the extra VRAM margin needed for 256K.
 
 ### All 9 KV cache formats (`sm_60`)
 
@@ -117,7 +85,7 @@ Speed measured via `llama-bench` (`Q4_K_M`, `-fa 1 -ub 1024`). Perplexity measur
 | `q5_1 / q5_1` | 8.25 GiB | 16.50 GiB | 804.2 | 55.7 | 298.9 | 25.9 | 24.11 +/- 1.31 | -2.28% | Slow (-20% pp, -19% tg) |
 | `f8_e4m3 / f8_e4m3` (upstream) | 11.00 GiB | 22.00 GiB | 747.6 | 40.2 | 210.0 | 23.0 | 24.85 +/- 1.36 | +0.75% | Upstream only (slow) |
 
-Skip 5-bit KV (`q5_0`, `q5_1`) on a P100. The Pascal FlashAttention fast paths specialize `q8_0` and `q4_0`, so `q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0` all run about 20% faster on prefill than any 5-bit KV combination.
+All 5-bit KV formats (`q5_0`, `q5_1`) lose roughly 20% on prefill speed on Pascal. The `sm_60` FlashAttention fast paths specialize `q8_0` and `q4_0`, so `q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0` sit in a strictly faster tier than every 5-bit KV pair.
 
 ## 128K context (`-c 131072`) server matrix
 
@@ -207,7 +175,7 @@ Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20%
 | `-ngl 30` (14 layers on CPU) | `Q4_K_M` + `q5_1/q5_1` | 14,229 MiB | 8,006 MiB | 429.8 / 1.7 | 234.3 / 0.8 (32K) | 28x slower |
 | `-ngl 22` (22 layers on CPU) | `Q4_K_M` + `q8_0/q8_0` | 14,803 MiB | 15,208 MiB | 407.6 / 1.3 | 265.2 / 0.6 (32K) | 37x slower |
 
-Do not offload `Nanbeige4.3-3B` to system RAM if you can avoid it. Even moving 4 of 44 layers to CPU (`-ngl 40`) or keeping KV on GPU while offloading FFN tensors (`-ot`) cuts decode speed by 6x to 7x (22.3 down to 3.1 to 3.6 tok/s). Pure VRAM with `Q4_K_M` and `q4_0/q4_0` KV fits 256K with ~690 MiB to spare and beats every offload configuration by an order of magnitude.
+Every system RAM offload strategy collapsed decode speed on `Nanbeige4.3-3B`. Moving even 4 of 44 layers to CPU (`-ngl 40`) or keeping KV on GPU while offloading FFN tensors (`-ot`) dropped decode by 6x to 7x (22.3 down to 3.1 to 3.6 tok/s). Pure VRAM with `Q4_K_M` and `q4_0/q4_0` KV fits 256K with ~690 MiB to spare and beats every offload configuration by an order of magnitude.
 
 ## Quality, perplexity, and knowledge/reasoning/coding eval
 
@@ -230,24 +198,24 @@ What stood out in the eval:
 - **Community `IQ3_M` and `IQ3_S` have no reason to exist on a P100.** They drop to 9/16 (56.2%), raise perplexity to 25.7 to 26.4, and decode slower than `Q4_K_M` without `dp4a`.
 - **`Nanbeige4.1-3B` looks fast on paper and disappoints in practice.** Its 2x to 3x higher tok/s disappears once you notice it ignores `enable_thinking=False`, burns 4.3x more tokens per answer (11,764 vs 2,589 to 2,823 tokens across the 16 prompts), needs at least 710 thinking tokens just to return a 4K needle passcode, and still scores half as well (43.8% vs 87.5%).
 
-## Pitfalls to avoid on a 16 GB GPU
+## Observed `llama-server` memory and timeout behavior at 128K and 256K
 
-If you run `llama-server` at 128K or 256K with default flags on a 16 GB GPU and modest host RAM, a few defaults will bite you:
+Several `llama-server` defaults caused memory pressure or dropped requests during 128K and 256K testing on 16 GB VRAM / 17 GiB RAM:
 
-1. **Always pass `--cache-ram 0`.** `llama-server` defaults to `--cache-ram 8192`, which silently copies multi-GB KV snapshots into host RAM when switching requests.
-2. **Always pass `-np 1 --fit off`.** Without `-np 1`, `llama-server` can allocate multiple slots. Without `--fit off`, auto-fit frequently miscalculates tight 128K/256K memory budgets or fails to measure draft models.
-3. **Cap `-ub` at `1024` (128K) or `512` (256K).** Leaving `-ub 2048` inflates both VRAM and `CUDA_Host` RAM without improving speed.
-4. **Raise `--timeout` (e.g. `--timeout 2400`).** The default 600-second HTTP timeout will drop cold 100K+ prefills partway through on a P100.
-5. **If you test `dflash2`, pass `-ctkd` and `-ctvd`.** Omitting draft KV quantization flags causes `dflash2` to allocate unquantized FP16 KV (2,560 MiB at 128K for 5 layers) plus up to 1,469 MiB of compute buffer at `-ub 2048`.
+- **Host prompt cache (`--cache-ram`).** `llama-server` defaults to `--cache-ram 8192`, which copies multi-GB KV snapshots into host RAM when switching requests. Setting `--cache-ram 0` kept host RSS under 1.1 GiB across all pure-VRAM runs.
+- **Slots and auto-fit (`-np 1 --fit off`).** Multi-slot defaults multiply KV allocations, and auto-fit miscalculated tight 128K/256K budgets or failed to measure draft models.
+- **Microbatch overhead (`-ub`).** `-ub 2048` allocated 608 MiB of `CUDA_Host` memory and 352 MiB more VRAM than `-ub 1024` with no speedup.
+- **HTTP timeout (`--timeout`).** The default 600-second timeout cut off cold 100K+ prefills partway through (as seen in the 98K `q8_0/q5_1` run at 94%). Raising it to `--timeout 2400` avoided disconnects through 160K and 220K prefills.
+- **Unquantized draft KV (`dflash2`).** Without explicit `-ctkd` and `-ctvd`, `dflash2` allocated 2,560 MiB of FP16 KV at 128K (5 layers) plus 1,469 MiB of compute buffer at `-ub 2048`.
 
-## Model files used
+## Model files tested
 
 - Official `Q4_K_M`, `Q6_K`, `Q8_0`: [Nanbeige/Nanbeige4.3-3B-GGUF](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF)
 - Community `Q5_K_M`, `IQ4_XS`, `IQ3_M`, `IQ3_S`: [maternion/Nanbeige4.3-3B-GGUF](https://huggingface.co/maternion/Nanbeige4.3-3B-GGUF)
 - `Nanbeige4.1-3B-Q6_K_M`: [Mungert/Nanbeige4.1-3B-GGUF](https://huggingface.co/Mungert/Nanbeige4.1-3B-GGUF)
 
-## Reproducing these tests
+## Scripts
 
 - [scripts/build_p100_fa.sh](scripts/build_p100_fa.sh) builds `Kmic-68/llama.cpp` (`p100-moe`) for `sm_60` with all 9 FlashAttention KV pairs enabled.
-- [scripts/bench_long_context.py](scripts/bench_long_context.py) starts `llama-server` and runs 4K, 32K, or custom-length needle-in-a-haystack benchmarks while recording peak VRAM and RSS.
+- [scripts/bench_long_context.py](scripts/bench_long_context.py) runs the HTTP throughput and needle-in-a-haystack benchmarks while recording peak VRAM and RSS.
 - [scripts/eval_quality.py](scripts/eval_quality.py) runs the 16-prompt knowledge/reasoning/coding suite and optional `llama-perplexity` checks.
