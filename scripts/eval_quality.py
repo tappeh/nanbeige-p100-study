@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
 """
-16-prompt knowledge, reasoning, and coding eval + optional llama-perplexity check.
+Custom 16-prompt smoke test (knowledge, reasoning, coding) + optional WikiText-2
+perplexity and paired KL-divergence check via llama-perplexity.
 
-Example:
+Examples:
+  # 16-prompt smoke test (thinking mode, max_tokens=4096):
   python3 scripts/eval_quality.py \
     --server ./build-p100-fa/bin/llama-server \
     --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
     --ctk q8_0 --ctv q8_0 --thinking
+
+  # Save base logits on wiki.test.raw (120 chunks) and measure paired KLD:
+  ./build-p100-fa/bin/llama-perplexity -m ./Nanbeige4.3-3B-Q8_0.gguf \
+    -f wiki.test.raw -ngl 99 -fa on -c 512 -b 512 -ub 512 \
+    -ctk f16 -ctv f16 --chunks 120 --save-all-logits base_q8_f16.kld
+
+  python3 scripts/eval_quality.py \
+    --server ./build-p100-fa/bin/llama-server \
+    --perplexity-bin ./build-p100-fa/bin/llama-perplexity \
+    --corpus ./wiki.test.raw --chunks 120 --kld-base ./base_q8_f16.kld \
+    --model ./Nanbeige4.3-3B-Q4_K_M.gguf --ctk q8_0 --ctv q8_0 --thinking
 """
 
 import argparse
-import glob
 import json
-import os
 import re
+import socket
 import subprocess
-import tempfile
 import time
 import urllib.request
+
+PM = r"(?:\+/-|±)"
 
 EVAL_SUITE = [
     ("K1_history",  "What year was the Treaty of Westphalia signed? Reply with ONLY the 4-digit year.", r"\b1648\b"),
@@ -25,10 +38,10 @@ EVAL_SUITE = [
     ("K3_bio",      "What is the canonical PAM sequence for Streptococcus pyogenes Cas9 (SpCas9)? Reply concisely.", r"NGG"),
     ("K4_cs",       "What is the worst-case time complexity of heapsort? Reply using Big-O notation only.", r"O\s*\(\s*n\s*log\s*n\s*\)"),
     ("K5_geo",      "What is the capital city of Kazakhstan? Reply with ONLY the city name.", r"Astana"),
-    ("K6_phys",     "In special relativity, if a particle moves at v = 0.6c, what is its Lorentz factor gamma? Give the exact number.", r"1\.25|5/4"),
+    ("K6_phys",     "In special relativity, if a particle moves at v = 0.6c, what is its Lorentz factor gamma? Give the exact number.", r"1\.25|5/4|\\frac\{\s*5\s*\}\{\s*4\s*\}"),
     ("R1_arith",    "Compute 347 * 289. Reply with ONLY the integer.", r"100283"),
     ("R2_algebra",  "Solve for x: 3(2x - 5) + 4 = 2(x + 7) - 1. Reply with ONLY the value of x.", r"\b6\b"),
-    ("R3_prob",     "A fair 6-sided die is rolled twice. What is the probability that the sum is 9? Give the simplified fraction.", r"1/9"),
+    ("R3_prob",     "A fair 6-sided die is rolled twice. What is the probability that the sum is 9? Give the simplified fraction.", r"1/9|\\frac\{\s*1\s*\}\{\s*9\s*\}"),
     ("R4_logic",    "All blorps are zigs. Some zigs are quuxes. Does it necessarily follow that some blorps are quuxes? Answer YES or NO only.", r"\bNO\b"),
     ("R5_seq",      "Find the next number in the sequence: 2, 6, 12, 20, 30, 42, ?. Reply with ONLY the integer.", r"\b56\b"),
     ("C1_python",   "What does `list(map(lambda x: x*x, filter(lambda x: x%2==1, range(6))))` evaluate to in Python? Reply with ONLY the list.", r"\[\s*1\s*,\s*9\s*,\s*25\s*\]"),
@@ -39,39 +52,18 @@ EVAL_SUITE = [
 ]
 
 
-def build_unique_corpus(dest: str) -> int:
-    chunks = []
-    seen = set()
-    candidates = (
-        sorted(glob.glob("/usr/share/doc/*/README*"))[:40]
-        + sorted(glob.glob("/usr/lib/python3.*/email/*.py"))[:15]
-        + sorted(glob.glob("/usr/lib/python3.*/urllib/*.py"))[:10]
-    )
-    total = 0
-    for path in candidates:
-        if path.endswith(".gz") or os.path.isdir(path):
-            continue
-        try:
-            text = open(path, "r", errors="ignore").read()
-            if len(text) < 300:
-                continue
-            text = text[:3500]
-            h = hash(text[:200])
-            if h in seen:
-                continue
-            seen.add(h)
-            chunks.append(text)
-            total += len(text)
-            if total >= 48000:
-                break
-        except Exception:
-            pass
-    with open(dest, "w") as f:
-        f.write("\n\n".join(chunks))
-    return total
+def wait_port_free(port: int, timeout_s: int = 20) -> None:
+    t0 = time.time()
+    while time.time() - t0 < timeout_s:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            if s.connect_ex(("127.0.0.1", port)) != 0:
+                return
+        time.sleep(0.5)
 
 
-def run_perplexity(binary: str, model: str, corpus: str, ctk: str, ctv: str, chunks: int) -> tuple[float, float]:
+def run_perplexity_or_kld(
+    binary: str, model: str, corpus: str, ctk: str, ctv: str, chunks: int, kld_base: str | None
+) -> dict:
     cmd = [
         binary,
         "-m", model,
@@ -85,14 +77,38 @@ def run_perplexity(binary: str, model: str, corpus: str, ctk: str, ctv: str, chu
         "-ctv", ctv,
         "--chunks", str(chunks),
     ]
-    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
-    matches = re.findall(r"Final estimate:\s*PPL\s*=\s*([0-9.]+)\s*\+/-\s*([0-9.]+)", p.stdout)
-    if matches:
-        return float(matches[-1][0]), float(matches[-1][1])
-    raise RuntimeError(f"Failed to parse perplexity output:\n{p.stdout[-400:]}")
+    if kld_base:
+        cmd += ["--kl-divergence", "--kl-divergence-base", kld_base]
+    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
+    txt = p.stdout
+    res = {"rc": p.returncode}
+    m_ppl = re.findall(rf"Final estimate:\s*PPL\s*=\s*([0-9.]+)\s*{PM}\s*([0-9.]+)", txt)
+    if m_ppl:
+        res["ppl"] = float(m_ppl[-1][0])
+        res["ppl_err"] = float(m_ppl[-1][1])
+    m_mean = re.search(rf"Mean\s+KLD:\s*([0-9.eE+-]+)\s*{PM}\s*([0-9.eE+-]+)", txt)
+    if m_mean:
+        res["mean_kld"] = float(m_mean.group(1))
+        res["mean_kld_err"] = float(m_mean.group(2))
+    m_med = re.search(r"Median\s+KLD:\s*([0-9.eE+-]+)", txt)
+    if m_med:
+        res["median_kld"] = float(m_med.group(1))
+    m_p99 = re.search(r"99\.0%\s+KLD:\s*([0-9.eE+-]+)", txt)
+    if m_p99:
+        res["kld_p99"] = float(m_p99.group(1))
+    m_top = re.search(rf"Same\s+top\s+p:\s*([0-9.]+)\s*{PM}\s*([0-9.]+)\s*%", txt)
+    if m_top:
+        res["same_top_p_pct"] = float(m_top.group(1))
+        res["same_top_p_err"] = float(m_top.group(2))
+    m_rms = re.search(rf"RMS\s+Δp\s*:\s*([0-9.]+)\s*{PM}\s*([0-9.]+)\s*%", txt)
+    if m_rms:
+        res["rms_delta_p_pct"] = float(m_rms.group(1))
+        res["rms_delta_p_err"] = float(m_rms.group(2))
+    return res
 
 
 def run_eval(server: str, model: str, ctk: str, ctv: str, thinking: bool, port: int) -> dict:
+    wait_port_free(port)
     cmd = [
         server,
         "-m", model,
@@ -113,7 +129,7 @@ def run_eval(server: str, model: str, ctk: str, ctv: str, thinking: bool, port: 
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         ready = False
-        for _ in range(45):
+        for _ in range(60):
             if proc.poll() is not None:
                 break
             try:
@@ -127,14 +143,17 @@ def run_eval(server: str, model: str, ctk: str, ctv: str, thinking: bool, port: 
         if not ready:
             raise RuntimeError("llama-server failed to start")
 
+        max_tok = 4096 if thinking else 256
         passed = 0
+        wrong = 0
+        trunc_empty = 0
         total_gen = 0
         details = []
         for qid, qtext, pattern in EVAL_SUITE:
             payload = json.dumps({
                 "model": "nanbeige",
                 "messages": [{"role": "user", "content": qtext}],
-                "max_tokens": 1024 if thinking else 128,
+                "max_tokens": max_tok,
                 "temperature": 0.0,
                 "chat_template_kwargs": {"enable_thinking": thinking},
             }).encode()
@@ -143,21 +162,37 @@ def run_eval(server: str, model: str, ctk: str, ctv: str, thinking: bool, port: 
                 data=payload,
                 headers={"Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=240) as r:
                 d = json.loads(r.read().decode())
-            ans = (d["choices"][0]["message"].get("content") or "").strip()
-            total_gen += d.get("usage", {}).get("completion_tokens", 0)
+            choice = d["choices"][0]
+            ans = (choice["message"].get("content") or "").strip()
+            finish = choice.get("finish_reason", "")
+            gen = d.get("usage", {}).get("completion_tokens", 0)
+            total_gen += gen
             ok = bool(re.search(pattern, ans, re.IGNORECASE))
             if ok:
                 passed += 1
-            details.append({"id": qid, "ok": ok, "answer": ans[:120]})
+            elif ans == "" and finish == "length":
+                trunc_empty += 1
+            else:
+                wrong += 1
+            details.append({
+                "id": qid,
+                "ok": ok,
+                "finish_reason": finish,
+                "completion_tokens": gen,
+                "answer": ans[:200],
+            })
 
         pct = round(100.0 * passed / len(EVAL_SUITE), 1)
         fails = [x["id"] for x in details if not x["ok"]]
         return {
             "passed": passed,
+            "wrong": wrong,
+            "truncated_empty": trunc_empty,
             "total": len(EVAL_SUITE),
             "pct": pct,
+            "max_tokens": max_tok,
             "completion_tokens": total_gen,
             "fails": fails,
             "details": details,
@@ -169,45 +204,37 @@ def run_eval(server: str, model: str, ctk: str, ctv: str, thinking: bool, port: 
         except Exception:
             proc.kill()
             proc.wait()
+        wait_port_free(port)
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Run 16-prompt eval and optional perplexity check.")
+    ap = argparse.ArgumentParser(description="Run 16-prompt smoke test and optional WikiText-2 PPL/KLD check.")
     ap.add_argument("--server", required=True, help="Path to llama-server binary")
     ap.add_argument("--model", required=True, help="Path to GGUF model")
     ap.add_argument("--ctk", default="q8_0", help="KV cache K type")
     ap.add_argument("--ctv", default="q8_0", help="KV cache V type")
-    ap.add_argument("--thinking", action="store_true", help="Enable thinking mode")
+    ap.add_argument("--thinking", action="store_true", help="Enable thinking mode (max_tokens=4096)")
     ap.add_argument("--port", type=int, default=8089, help="Local HTTP port")
     ap.add_argument("--perplexity-bin", help="Optional path to llama-perplexity binary")
-    ap.add_argument("--corpus", help="Optional text corpus for perplexity (auto-built on Linux if omitted)")
-    ap.add_argument("--chunks", type=int, default=20, help="Perplexity chunks")
+    ap.add_argument("--corpus", help="Path to wiki.test.raw corpus for perplexity/KLD")
+    ap.add_argument("--kld-base", help="Optional base logits file from --save-all-logits for paired KLD")
+    ap.add_argument("--chunks", type=int, default=120, help="Number of 512-token chunks")
     args = ap.parse_args()
 
     out = {}
     if args.perplexity_bin:
-        corpus = args.corpus
-        tmp = None
-        if not corpus:
-            tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False)
-            corpus = tmp.name
-            tmp.close()
-            nbytes = build_unique_corpus(corpus)
-            if nbytes == 0:
-                raise RuntimeError("Could not auto-build corpus; pass --corpus explicitly")
-        try:
-            ppl, err = run_perplexity(args.perplexity_bin, args.model, corpus, args.ctk, args.ctv, args.chunks)
-            out["perplexity"] = {"ppl": ppl, "err": err}
-            print(f"Perplexity ({args.ctk}/{args.ctv}): {ppl:.4f} +/- {err:.4f}", flush=True)
-        finally:
-            if tmp and os.path.exists(tmp.name):
-                os.unlink(tmp.name)
+        if not args.corpus:
+            raise RuntimeError("Pass --corpus (e.g. wiki.test.raw) when using --perplexity-bin")
+        out["perplexity_kld"] = run_perplexity_or_kld(
+            args.perplexity_bin, args.model, args.corpus, args.ctk, args.ctv, args.chunks, args.kld_base
+        )
 
     res = run_eval(args.server, args.model, args.ctk, args.ctv, args.thinking, args.port)
     out["eval"] = res
     mode = "thinking" if args.thinking else "no-think"
     print(
         f"Eval ({mode}): {res['passed']}/{res['total']} ({res['pct']}%)  "
+        f"wrong={res['wrong']} trunc_empty={res['truncated_empty']}  "
         f"gen={res['completion_tokens']} tok  fails={res['fails']}",
         flush=True,
     )

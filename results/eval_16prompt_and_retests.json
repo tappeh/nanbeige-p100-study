@@ -1,0 +1,2435 @@
+{
+  "eval": [
+    {
+      "label": "NB43_Q8_0_q8q4_nothink",
+      "model": "Nanbeige4.3-3B-Q8_0.gguf",
+      "kv": "q8_0/q4_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 12,
+      "wrong": 4,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 75.0,
+      "tot_gen": 865,
+      "fails": [
+        "R1_arith",
+        "R2_algebra",
+        "R3_prob",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 83,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **5\u2032-NGG-3\u2032** (where **N** = any nucleotide).\n\n**Brief note:** SpCas9 recognizes a PAM **adjacent to the target DNA strand** "
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**O(n log n)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 222,
+          "ans": "To find the Lorentz factor $\\gamma$ for a particle moving at $v = 0.6c$, we use the definition:\n\n$$\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$\n\nSubstituting $v = 0.6c$:\n\n$$\\gamma = \\frac{1}{\\sqrt{"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "97583"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**x = 10**"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can follow these steps:\n\n### 1. Determine the Total Number of Outcomes\nA fair 6-sided die has faces numbered $1$ throug"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 229,
+          "ans": "We need answer only integer. Need solve sequence. Need be careful ambiguity. Sequence 2,6,12,20,30,42,? Need find next number. Need infer pattern. Many possible. Need likely intended. Let's analyze. S"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 11,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "20"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q8_0_q8q4_think",
+      "model": "Nanbeige4.3-3B-Q8_0.gguf",
+      "kv": "q8_0/q4_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 15,
+      "wrong": 1,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 93.8,
+      "tot_gen": 2779,
+      "fails": [
+        "R1_arith"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 99,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 30,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 248,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** (where **N** = any nucleotide), typically written **5\u2032-NGG-3\u2032**."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 159,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 31,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 429,
+          "ans": "For a particle moving at \\(v = 0.6c\\), the Lorentz factor is\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n\\]\n\nSince \\(v = 0.6c = \\frac{3}{5}c\\),\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\left(\\frac{3}{5}\\righ"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 148,
+          "ans": "99283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 111,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 238,
+          "ans": "The favorable outcomes for a sum of 9 are:\n\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\n\nThere are \\(6 \\times 6 = 36\\) total equally likely outcomes.\n\n\\[\nP(\\text{sum}=9)=\\frac{4}{36}=\\boxed{\\frac{1}{9}}\n\\]\n\n*"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 285,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 296,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 150,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 289,
+          "ans": "9"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 118,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 103,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q6_K_q8q4_nothink",
+      "model": "Nanbeige4.3-3B-Q6_K.gguf",
+      "kv": "q8_0/q4_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 12,
+      "wrong": 4,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 75.0,
+      "tot_gen": 877,
+      "fails": [
+        "R1_arith",
+        "R2_algebra",
+        "R3_prob",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 116,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **5\u2032-NGG-3\u2032** (where **N** is any nucleotide).\n\n**Key points:**\n- SpCas9 recognizes a **NGG PAM** immediately upstream (5\u2032 si"
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**O(n log n)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 221,
+          "ans": "To find the Lorentz factor $\\gamma$ for a particle moving at $v = 0.6c$, we use the standard special relativity formula:\n\n$$\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$\n\nGiven $v = 0.6c$:\n\n$$\\frac{"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "97183"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 10,
+          "ans": "$-\\frac{23}{3}$"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can follow these steps:\n\n### 1. Determine the Total Number of Outcomes\nA fair 6-sided die has faces numbered $1$ throug"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 207,
+          "ans": "We need answer only integer. Need solve sequence. Need be careful ambiguity. Sequence 2,6,12,20,30,42,? Need next. Need infer pattern. Many possible. Need likely intended. Let's analyze. Sequence: 2,6"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 11,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "22"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q6_K_q8q4_think",
+      "model": "Nanbeige4.3-3B-Q6_K.gguf",
+      "kv": "q8_0/q4_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 14,
+      "wrong": 2,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 87.5,
+      "tot_gen": 2422,
+      "fails": [
+        "R1_arith",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 78,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 29,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 228,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** (5\u2032-NGG-3\u2032), where **N** is any nucleotide."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 166,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 31,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 376,
+          "ans": "For \\(v = 0.6c\\), the Lorentz factor is\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n= \\frac{1}{\\sqrt{1-(0.6)^2}}\n= \\frac{1}{\\sqrt{1-0.36}}\n= \\frac{1}{\\sqrt{0.64}}\n= \\frac{1}{0.8}\n= \\frac{5}{4}.\n\\]"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 152,
+          "ans": "99283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 114,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 251,
+          "ans": "The total number of outcomes when rolling a fair 6-sided die twice is:\n\n\\[\n6 \\times 6 = 36\n\\]\n\nThe outcomes that sum to \\(9\\) are:\n\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\n\nSo there are \\(4\\) favorable ou"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 170,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 234,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 155,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 186,
+          "ans": "1"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 104,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 103,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q5_K_M_q8q4_nothink",
+      "model": "Nanbeige4.3-3B-Q5_K_M.gguf",
+      "kv": "q8_0/q4_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 12,
+      "wrong": 4,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 75.0,
+      "tot_gen": 992,
+      "fails": [
+        "K4_cs",
+        "R1_arith",
+        "R3_prob",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 155,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **5\u2032-NGG-3\u2032** (where **N** is any nucleotide).\n\n**Key points:**\n- SpCas9 recognizes a **NGG PAM** immediately 5\u2032 of the targe"
+        },
+        {
+          "id": "K4_cs",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 7,
+          "ans": "**O(n\u00b2)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 221,
+          "ans": "To find the Lorentz factor $\\gamma$ for a particle moving at $v = 0.6c$, we use the standard special relativity formula:\n\n$$\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$\n\nGiven $v = 0.6c$:\n\n$$\\frac{"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "97683"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 239,
+          "ans": "To solve the equation \\(3(2x - 5) + 4 = 2(x + 7) - 1\\):\n\n1. **Expand both sides:**\n   - Left side: \\(3(2x - 5) + 4 = 6x - 15 + 4 = 6x - 11\\)\n   - Right side: \\(2(x + 7) - 1 = 2x + 14 - 1 = 2x + 13\\)\n\n"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can follow these steps:\n\n### 1. **Total Number of Outcomes**\nA fair 6-sided die has faces numbered $1$ through $6$. Rol"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 55,
+          "ans": "**56**\n\n*(Explanation: The sequence follows the pattern \\(a_n = n(n+1)\\), giving 2, 6, 12, 20, 30, 42, **56**.)*"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 11,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "28"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q5_K_M_q8q4_think",
+      "model": "Nanbeige4.3-3B-Q5_K_M.gguf",
+      "kv": "q8_0/q4_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 14,
+      "wrong": 2,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 87.5,
+      "tot_gen": 2436,
+      "fails": [
+        "R1_arith",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 130,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 28,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 265,
+          "ans": "The canonical PAM for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** \u2014 specifically **5\u2032-NGG-3\u2032**, where **N** is any nucleotide."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 184,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 31,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 369,
+          "ans": "For \\(v = 0.6c\\), the Lorentz factor is\n\n\\[\n\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n=\\frac{1}{\\sqrt{1-(0.6)^2}}\n=\\frac{1}{\\sqrt{1-0.36}}\n=\\frac{1}{\\sqrt{0.64}}\n=\\frac{1}{0.8}\n=\\frac{5}{4}.\n\\]\n\n**Exa"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 152,
+          "ans": "99283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 113,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 229,
+          "ans": "There are \\(6 \\times 6 = 36\\) equally likely outcomes when rolling a fair 6-sided die twice.\n\nThe outcomes whose sum is 9 are:\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\nSo there are \\(4\\) favorable outcomes"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 199,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 225,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 102,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 192,
+          "ans": "16"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 69,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 103,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q4_K_M_q8q8_nothink",
+      "model": "Nanbeige4.3-3B-Q4_K_M.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 12,
+      "wrong": 4,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 75.0,
+      "tot_gen": 602,
+      "fails": [
+        "R1_arith",
+        "R2_algebra",
+        "R3_prob",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 54,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **5\u2032-NGG-3\u2032** (where **N** represents any nucleotide).\n\nThis is the minimal PAM recognized by SpCas9 for target cleavage."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**O(n log n)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 218,
+          "ans": "To find the Lorentz factor $\\gamma$ for a particle moving at $v = 0.6c$, we use the standard special relativity formula:\n\n$$\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$\n\nGiven $v = 0.6c$:\n\n$$\\frac{"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "97083"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 4,
+          "ans": "-11"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can follow these steps:\n\n### 1. Determine the Total Number of Outcomes\nA fair 6-sided die has faces numbered $1$ throug"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 11,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "28"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q4_K_M_q8q8_think",
+      "model": "Nanbeige4.3-3B-Q4_K_M.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 15,
+      "wrong": 1,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 93.8,
+      "tot_gen": 2697,
+      "fails": [
+        "R1_arith"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 135,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 28,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 329,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** \u2014 where **N** can be any nucleotide (often written **5\u2032-NGG-3\u2032**)."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 173,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 49,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 346,
+          "ans": "For \\(v = 0.6c\\), the Lorentz factor is\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n= \\frac{1}{\\sqrt{1-(0.6)^2}}\n= \\frac{1}{\\sqrt{1-0.36}}\n= \\frac{1}{\\sqrt{0.64}}\n= \\frac{1}{0.8}\n= \\frac{5}{4}.\n\\]"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 186,
+          "ans": "97283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 105,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 257,
+          "ans": "There are \\(6 \\times 6 = 36\\) equally likely outcomes when rolling a fair 6-sided die twice.\n\nThe outcomes whose sum is \\(9\\) are:\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\nThat gives \\(4\\) favorable outcom"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 230,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 136,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 173,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 309,
+          "ans": "9"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 93,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 103,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q4_K_M_q4q4_nothink",
+      "model": "Nanbeige4.3-3B-Q4_K_M.gguf",
+      "kv": "q4_0/q4_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 11,
+      "wrong": 5,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 68.8,
+      "tot_gen": 833,
+      "fails": [
+        "R1_arith",
+        "R2_algebra",
+        "R3_prob",
+        "R5_seq",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG**.\n\n*(Note: SpCas9 recognizes NGG PAMs, where N = any nucleotide.)*"
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**O(n log n)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the Lorentz factor **\u03b3** for a particle moving at \\(v = 0.6c\\), we use the standard special relativity formula:\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}\n\\]\n\nSubstituting \\(v = 0.6c\\):"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "96673"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "-1"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can determine the number of favorable outcomes and divide them by the total number of possible outcomes.\n\n---\n\n### **St"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 202,
+          "ans": "**NO**\n\n**Reasoning:** The statement combines two separate categorical premises:\n\n1. *All blorps are zigs* \u2014 This establishes a subset relationship: every blorp belongs to the set \"zigs.\"\n2. *Some zig"
+        },
+        {
+          "id": "R5_seq",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "52"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 11,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 4,
+          "ans": "108"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "`HAVING`"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_Q4_K_M_q4q4_think",
+      "model": "Nanbeige4.3-3B-Q4_K_M.gguf",
+      "kv": "q4_0/q4_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 15,
+      "wrong": 1,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 93.8,
+      "tot_gen": 2589,
+      "fails": [
+        "R1_arith"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 39,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 28,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 288,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** \u2014 i.e., **5\u2032-NGG-3\u2032**, where **N** is any nucleotide."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 152,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 353,
+          "ans": "For \\(v = 0.6c\\), the Lorentz factor is\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n= \\frac{1}{\\sqrt{1-(0.6)^2}}\n= \\frac{1}{\\sqrt{1-0.36}}\n= \\frac{1}{\\sqrt{0.64}}\n= \\frac{1}{0.8}\n= \\frac{5}{4}\n\\]\n"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 178,
+          "ans": "99283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 108,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 271,
+          "ans": "There are \\(6 \\times 6 = 36\\) equally likely outcomes when rolling a fair 6-sided die twice.\n\nThe outcomes with sum \\(9\\) are:\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\ngiving \\(4\\) favorable outcomes.\n\nThu"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 354,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 185,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 110,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 232,
+          "ans": "9"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 102,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 56,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 81,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_IQ4_XS_q8q8_nothink",
+      "model": "Nanbeige4.3-3B-IQ4_XS.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 11,
+      "wrong": 5,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 68.8,
+      "tot_gen": 918,
+      "fails": [
+        "R1_arith",
+        "R2_algebra",
+        "R3_prob",
+        "C1_python",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 90,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG**.\n\n**Brief note:** SpCas9 recognizes a 5\u2032 **NGG** PAM immediately upstream (5\u2032 side) of the target DNA sequence, which"
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**O(n log n)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the Lorentz factor $\\gamma$ for a particle moving at $v = 0.6c$, we use the standard special relativity formula:\n\n$$\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$\n\nGiven $v = 0.6c$:\n\n1. Calcu"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "97683"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**x = 10**"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can follow these steps:\n\n### 1. Determine the Total Number of Outcomes\nEach roll of a fair 6-sided die has 6 equally li"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 228,
+          "ans": "We need answer only integer. Need solve sequence. Need be careful ambiguity. Sequence 2,6,12,20,30,42,? Need next. Likely pattern? Differences: 4,6,8,10,12 -> next diff 14 => 56. Or formula maybe n(n+"
+        },
+        {
+          "id": "C1_python",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 24,
+          "ans": "[1, 9, 25, 49, 81, 121]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "28"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_IQ4_XS_q8q8_think",
+      "model": "Nanbeige4.3-3B-IQ4_XS.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 14,
+      "wrong": 2,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 87.5,
+      "tot_gen": 2672,
+      "fails": [
+        "R1_arith",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 97,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 32,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 220,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** (where **N** = any nucleotide)."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 157,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 43,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 334,
+          "ans": "For \\(v = 0.6c\\), the Lorentz factor is\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n= \\frac{1}{\\sqrt{1-(0.6)^2}}\n= \\frac{1}{\\sqrt{1-0.36}}\n= \\frac{1}{\\sqrt{0.64}}\n= \\frac{1}{0.8}\n= \\frac{5}{4}.\n\\]"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 182,
+          "ans": "97283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 130,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 240,
+          "ans": "The possible outcomes when rolling twice total:\n\n\\[\n6 \\times 6 = 36\n\\]\n\nOutcomes where the sum is 9:\n\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\n\nThere are \\(4\\) favorable outcomes.\n\nThus, the probability is"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 301,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 287,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 163,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 205,
+          "ans": "11"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 97,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 132,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_IQ3_M_q8q8_nothink",
+      "model": "Nanbeige4.3-3B-IQ3_M.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 11,
+      "wrong": 5,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 68.8,
+      "tot_gen": 1181,
+      "fails": [
+        "R1_arith",
+        "R3_prob",
+        "R5_seq",
+        "C1_python",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 158,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG**.\n\n**Key points (concise):**\n- SpCas9 recognizes a **NGG** PAM immediately 5\u2032 of the target site.\n- The protospacer is"
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 8,
+          "ans": "**O(n log n)**"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "## Lorentz Factor Calculation for \\(v = 0.6c\\)\n\nThe **Lorentz factor** \\(\\gamma\\) in special relativity is defined as:\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}\n\\]\n\nGiven \\(v = 0.6c\\):\n\n\\[\n\\fr"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "96783"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 251,
+          "ans": "**x = 10**\n\n**Step-by-step verification (for reference):**\n1. Expand both sides:\n   - Left: \\(3(2x - 5) + 4 = 6x - 15 + 4 = 6x - 11\\)\n   - Right: \\(2(x + 7) - 1 = 2x + 14 - 1 = 2x + 13\\)\n\n2. Set equal"
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of two rolls of a fair 6-sided die is 9, we can follow these steps:\n\n### 1. Determine the Total Number of Outcomes\nA fair 6-sided die has faces numbered $1$ throug"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "55"
+        },
+        {
+          "id": "C1_python",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 19,
+          "ans": "[1, 9, 25, 49, 81]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "15"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 185,
+          "ans": "**WHERE** \u2014 but note the clarification: in SQL, the **WHERE** clause filters rows *before* grouping (i.e., before `GROUP BY`). There is **no SQL clause that filters grouped rows *after* `GROUP BY`** \u2014"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_IQ3_M_q8q8_think",
+      "model": "Nanbeige4.3-3B-IQ3_M.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 15,
+      "wrong": 1,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 93.8,
+      "tot_gen": 3226,
+      "fails": [
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 78,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 30,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 350,
+          "ans": "The canonical PAM for **Streptococcus pyogenes Cas9 (SpCas9)** is **NGG** \u2014 i.e., **5\u2032-NGG-3\u2032**, where **N** is any nucleotide."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 207,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 36,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 373,
+          "ans": "The Lorentz factor is\n\n\\[\n\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n\\]\n\nFor \\(v=0.6c\\):\n\n\\[\n\\gamma=\\frac{1}{\\sqrt{1-(0.6)^2}}\n=\\frac{1}{\\sqrt{1-0.36}}\n=\\frac{1}{\\sqrt{0.64}}\n=\\frac{1}{0.8}\n=\\frac{5}{4"
+        },
+        {
+          "id": "R1_arith",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 169,
+          "ans": "100283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 144,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 301,
+          "ans": "There are \\(6 \\times 6 = 36\\) equally likely outcomes when rolling a fair 6-sided die twice.\n\nThe outcomes that sum to \\(9\\) are:\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,3)\n\\]\nSo there are \\(4\\) favorable outco"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 393,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 183,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 145,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 498,
+          "ans": "12"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 127,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 60,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 132,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_IQ3_S_q8q8_nothink",
+      "model": "Nanbeige4.3-3B-IQ3_S.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 11,
+      "wrong": 5,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 68.8,
+      "tot_gen": 999,
+      "fails": [
+        "K4_cs",
+        "R1_arith",
+        "R3_prob",
+        "R5_seq",
+        "C2_bit"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 155,
+          "ans": "The canonical PAM sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is:\n\n**`5\u2032-NGG-3\u2032`** (or equivalently **`NGG`** in context).\n\nKey points:\n- PAM = protonucleases motif; recognized as **NGG** (N"
+        },
+        {
+          "id": "K4_cs",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "O(n\u00b2)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "The Lorentz factor is given by:\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}\n\\]\n\nWith \\(v = 0.6c\\):\n\n\\[\n\\frac{v^2}{c^2} = (0.6)^2 = 0.36\n\\]\n\n\\[\n1 - \\frac{v^2}{c^2} = 1 - 0.36 = 0.64\n\\]\n\n\\[\n\\sqrt{"
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 6,
+          "ans": "96573"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "**x = 1**\n\n**Step-by-step verification:**\n1. Expand both sides:\n   - Left side: \\(3(2x - 5) + 4 = 6x - 15 + 4 = 6x - 11\\)\n   - Right side: \\(2(x + 7) - 1 = 2x + 14 - 1 = 2x + 13\\)\n\n2. Set equal: \\(6x "
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": "To find the probability that the sum of rolling a fair 6-sided die twice is 9, we can list all possible outcomes and identify those that satisfy the condition.\n\n### Step 1: Determine the possible outc"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "50"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 16,
+          "ans": "```python\n[1, 9, 25]\n```"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 4,
+          "ans": "176"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 5,
+          "ans": "`HAVING`"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 3,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 20,
+          "ans": "{\"name\": \"p100\", \"vram_gb\": 16}"
+        }
+      ]
+    },
+    {
+      "label": "NB43_IQ3_S_q8q8_think",
+      "model": "Nanbeige4.3-3B-IQ3_S.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 16,
+      "wrong": 0,
+      "truncated_empty": 0,
+      "total": 16,
+      "pct": 100.0,
+      "tot_gen": 4654,
+      "fails": [],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 30,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 760,
+          "ans": "The canonical PAM for **SpCas9** is **5\u2032-NGG-3\u2032** (where **N** = any nucleotide)."
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 154,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 43,
+          "ans": "Astana"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 409,
+          "ans": "For \\(v = 0.6c\\):\n\n\\[\n\\gamma = \\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}\n= \\frac{1}{\\sqrt{1-(0.6)^2}}\n= \\frac{1}{\\sqrt{1-0.36}}\n= \\frac{1}{\\sqrt{0.64}}\n= \\frac{1}{0.8}\n= \\frac{5}{4}\n= 1.25\n\\]\n\n**Exact Lorent"
+        },
+        {
+          "id": "R1_arith",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 1130,
+          "ans": "100283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 120,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 285,
+          "ans": "There are \\(6 \\times 6 = 36\\) equally likely outcomes when rolling the die twice.\n\nThe outcomes that sum to 9 are:\n\\[\n(3,6),\\ (4,5),\\ (5,4),\\ (6,5)\n\\]\ngiving \\(4\\) favorable outcomes.\n\nThus, the proba"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 376,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 445,
+          "ans": "56"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 160,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 401,
+          "ans": "9"
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 109,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 45,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 142,
+          "ans": "{\"name\":\"p100\",\"vram_gb\":16}"
+        }
+      ]
+    },
+    {
+      "label": "NB41_Q6_K_M_q8q8_nothink",
+      "model": "Nanbeige4.1-3B-Q6_K_M.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "nothink",
+      "max_tokens": 256,
+      "passed": 3,
+      "wrong": 0,
+      "truncated_empty": 13,
+      "total": 16,
+      "pct": 18.8,
+      "tot_gen": 3951,
+      "fails": [
+        "K3_bio",
+        "K4_cs",
+        "K5_geo",
+        "K6_phys",
+        "R1_arith",
+        "R2_algebra",
+        "R3_prob",
+        "R4_logic",
+        "R5_seq",
+        "C1_python",
+        "C2_bit",
+        "C3_sql",
+        "C5_json"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 241,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 175,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "K4_cs",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "K5_geo",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "K6_phys",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "R1_arith",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "R2_algebra",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "R3_prob",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "R4_logic",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "R5_seq",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "C1_python",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "C3_sql",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 207,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 256,
+          "ans": ""
+        }
+      ]
+    },
+    {
+      "label": "NB41_Q6_K_M_q8q8_think",
+      "model": "Nanbeige4.1-3B-Q6_K_M.gguf",
+      "kv": "q8_0/q8_0",
+      "mode": "think",
+      "max_tokens": 4096,
+      "passed": 13,
+      "wrong": 1,
+      "truncated_empty": 2,
+      "total": 16,
+      "pct": 81.2,
+      "tot_gen": 21949,
+      "fails": [
+        "K5_geo",
+        "C2_bit",
+        "C5_json"
+      ],
+      "details": [
+        {
+          "id": "K1_history",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 548,
+          "ans": "1648"
+        },
+        {
+          "id": "K2_chem",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 159,
+          "ans": "79"
+        },
+        {
+          "id": "K3_bio",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 1482,
+          "ans": "The canonical PAM (Protospacer Adjacent Motif) sequence for **Streptococcus pyogenes Cas9 (SpCas9)** is:  \n**5\u2032-NGG-3\u2032**\n\n- **Explanation**:  \n  - *N* = any nucleotide (A, C, G, or T).  \n  - The PAM m"
+        },
+        {
+          "id": "K4_cs",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 1336,
+          "ans": "O(n log n)"
+        },
+        {
+          "id": "K5_geo",
+          "ok": false,
+          "finish_reason": "stop",
+          "completion_tokens": 1455,
+          "ans": "Nur-Sultan"
+        },
+        {
+          "id": "K6_phys",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 1311,
+          "ans": "To determine the Lorentz factor $\\gamma$ for a particle moving at $v = 0.6c$ in special relativity, we use the standard formula:\n\n$$\n\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}\n$$\n\n### Step-by-Step "
+        },
+        {
+          "id": "R1_arith",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2280,
+          "ans": "100283"
+        },
+        {
+          "id": "R2_algebra",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 506,
+          "ans": "6"
+        },
+        {
+          "id": "R3_prob",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 782,
+          "ans": "To determine the probability that the sum of two rolls of a fair 6-sided die equals 9, we proceed as follows:\n\n---\n\n### **Step 1: Total Possible Outcomes**\n\nEach die has 6 faces (numbered 1 through 6)"
+        },
+        {
+          "id": "R4_logic",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 2030,
+          "ans": "NO"
+        },
+        {
+          "id": "R5_seq",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 752,
+          "ans": "The sequence is: 2, 6, 12, 20, 30, 42, ?\n\nObserve the pattern:\n- Each term equals $ n(n+1) $ for $ n = 1, 2, 3, \\dots $\n  - $ 1 \\times 2 = 2 $\n  - $ 2 \\times 3 = 6 $\n  - $ 3 \\times 4 = 12 $\n  - $ 4 \\t"
+        },
+        {
+          "id": "C1_python",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 617,
+          "ans": "[1, 9, 25]"
+        },
+        {
+          "id": "C2_bit",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 4096,
+          "ans": ""
+        },
+        {
+          "id": "C3_sql",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 292,
+          "ans": "HAVING"
+        },
+        {
+          "id": "C4_cuda",
+          "ok": true,
+          "finish_reason": "stop",
+          "completion_tokens": 207,
+          "ans": "32"
+        },
+        {
+          "id": "C5_json",
+          "ok": false,
+          "finish_reason": "length",
+          "completion_tokens": 4096,
+          "ans": ""
+        }
+      ]
+    }
+  ],
+  "retests": {
+    "dflash2_q8": {
+      "config": "Q6_K q4/q4 + dflash2-Q8 n-max=4",
+      "tests": {
+        "4k": {
+          "prompt_tok": 4206,
+          "gen_tok": 128,
+          "pp_tps": 617.64,
+          "tg_tps": 48.62,
+          "draft_acc": 73,
+          "draft_n": 213,
+          "needle_ok": true
+        },
+        "32k": {
+          "prompt_tok": 32119,
+          "gen_tok": 128,
+          "pp_tps": 350.38,
+          "tg_tps": 14.15,
+          "draft_acc": 62,
+          "draft_n": 252,
+          "needle_ok": true
+        }
+      }
+    },
+    "nb41_needle": {
+      "config": "NB4.1 Q6_K_M + q8_0/q8_0 (max_tokens=2048)",
+      "tests": {
+        "4k": {
+          "prompt_tok": 4198,
+          "gen_tok": 2048,
+          "finish_reason": "length",
+          "pp_tps": 1640.52,
+          "tg_tps": 82.67,
+          "content_hit": false,
+          "reasoning_hit": true
+        },
+        "32k": {
+          "prompt_tok": 32111,
+          "gen_tok": 2048,
+          "finish_reason": "length",
+          "pp_tps": 944.86,
+          "tg_tps": 40.09,
+          "content_hit": false,
+          "reasoning_hit": true
+        }
+      }
+    }
+  }
+}
