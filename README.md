@@ -1,4 +1,4 @@
-# Nanbeige4.3-3B on a 16 GB Tesla P100: 128K and 256K benchmarks
+# Nanbeige 3B on Tesla P100 (16 GB): engine, quantization, KV cache, and long-context study
 
 I tested Nanbeige4.3-3B and Nanbeige4.1-3B at 128K and 256K context on a single 16 GB NVIDIA Tesla P100 (`sm_60`). The goal was to find out what actually fits in 16 GB of VRAM, which `llama.cpp` build and KV cache format run fastest on Pascal, whether `dflash2` speculative decoding or system RAM offload are worth using, and how much quality drops across weight and KV quantizations.
 
