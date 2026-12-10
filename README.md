@@ -7,6 +7,8 @@ The short version: there are two clear winners depending on whether you want **m
 - **128K fidelity winner:** `Nanbeige4.3-3B-Q8_0` (or `Q6_K`) + `q8_0/q4_0` KV on a `sm_60`-tuned `llama.cpp` build hits **`0.0485`** (or `0.0622`) mean KLD vs `Q8_0 (f16/f16)` on WikiText-2 (`93.5%` / `91.8%` same top-1), uses only 13.8 / 13.2 GiB VRAM, stays in the fast Pascal KV tier, and beats FP8 (`f8_e4m3`) KV on KLD, speed, and VRAM simultaneously.
 - **128K speed & 256K pure-VRAM winner:** Official `Nanbeige4.3-3B-Q4_K_M` (QAD + Online RL-QAT, 2.60 GiB) is the fastest `Nanbeige4.3-3B` quant (46.2 tok/s at 4K, 22.2 at 32K, 8.9 at 105K), nearly 2x more faithful than community `IQ4_XS` (`0.0821` vs `0.1465` KLD), and fits 100% in 16 GB VRAM at both 128K (`q8_0/q8_0` KV, `0.0838` KLD) and 256K (`q4_0/q4_0` KV, `0.1906` KLD) using under 1 GiB of host RAM.
 
+> **Practical ceiling on Pascal:** On a P100, `Nanbeige4.3-3B` is best kept at 16K to 32K (where it hits 22 to 60 tok/s). To run `Nanbeige4.3-3B` fast at 128K to 256K, you'd want a Tensor-Core GPU (`sm_80+`, such as an RTX 3090, 4090, or 5090 with 100 to 300+ TFLOPS of FP16 Tensor Cores, 10x to 20x more prefill compute than a P100).
+
 ## Test machine
 
 - **GPU:** NVIDIA Tesla P100 PCIe 16 GB (16,269 MiB usable, Pascal `sm_60`, 732 GB/s HBM2, no Tensor Cores, no `dp4a`, PCIe Gen2 x16)
