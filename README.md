@@ -1,8 +1,8 @@
 # Nanbeige 3B on Tesla P100 (16 GB): engine, quantization, KV cache, and long-context study
 
-I tested Nanbeige4.3-3B and Nanbeige4.1-3B at 128K and 256K context on a single 16 GB NVIDIA Tesla P100 (`sm_60`). The goal was to find out what actually fits in 16 GB of VRAM, which `llama.cpp` build and KV cache format run fastest on Pascal, whether `dflash2` speculative decoding or system RAM offload are worth using, and how much quality drops across weight and KV quantizations.
+I tested Nanbeige4.3-3B and Nanbeige4.1-3B at 128K and 256K context on a single 16 GB NVIDIA Tesla P100 (`sm_60`). The goal was to find out what fits in 16 GB of VRAM, which `llama.cpp` build and KV cache format run fastest on Pascal, whether `dflash2` speculative decoding or system RAM offload are viable, and how quality holds up across weight and KV quantizations.
 
-The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT GGUF, 2.60 GiB) on a `sm_60`-tuned `llama.cpp` build is the best overall pick. It ties `Q8_0` at 14/16 (87.5%) on the thinking eval, beats `Q6_K`, `Q5_K_M`, `IQ4_XS`, `IQ3_M`, `IQ3_S`, and `Nanbeige4.1-3B`, runs faster than every other `Nanbeige4.3-3B` quant, and fits 100% in 16 GB VRAM at both 128K (`q8_0/q8_0` KV) and 256K (`q4_0/q4_0` KV) while using under 1 GiB of host RAM.
+The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT GGUF, 2.60 GiB) on a `sm_60`-tuned `llama.cpp` build is the clear standout. It ties `Q8_0` at 14/16 (87.5%) on the thinking eval, beats `Q6_K`, `Q5_K_M`, `IQ4_XS`, `IQ3_M`, `IQ3_S`, and `Nanbeige4.1-3B`, runs faster than every other `Nanbeige4.3-3B` quant, and fits 100% in 16 GB VRAM at both 128K (`q8_0/q8_0` KV) and 256K (`q4_0/q4_0` KV) while using under 1 GiB of host RAM.
 
 ## Test machine
 
@@ -14,29 +14,61 @@ The short version: **Nanbeige4.3-3B-Q4_K_M** (the official QAD + Online RL-QAT G
 
 ## Quick Q&A
 
-**Which quant performed best on a 16 GB P100?**
+<details>
+<summary>Which quant performed best on a 16 GB P100?</summary>
+
 Official `Nanbeige4.3-3B-Q4_K_M` (2.60 GiB). Because it was trained with QAD + Online RL-QAT, it tied `Q8_0` at 14/16 (87.5%) in thinking mode, ran fastest across all 7 `Nanbeige4.3-3B` quants (46.2 tok/s at 4K, 22.2 at 32K, 8.9 at 105K), and fit 100% in VRAM at both 128K (`q8_0/q8_0` KV) and 256K (`q4_0/q4_0` KV).
 
-**Does 256K context actually fit in 16 GB VRAM without RAM offload?**
+</details>
+
+<details>
+<summary>Does 256K context actually fit in 16 GB VRAM without RAM offload?</summary>
+
 Yes. `Nanbeige4.3-3B-Q4_K_M` with `q4_0/q4_0` KV and `-ub 512` used 15,579 MiB VRAM and 922 MiB host RAM, kept the same 14/16 (87.5%) thinking score, and passed needle retrieval (deepest tested run was 160K tokens on `IQ4_XS` at 6.3 tok/s, needle PASS).
 
-**Is offloading layers or KV cache to system RAM viable at 256K?**
+</details>
+
+<details>
+<summary>Is offloading layers or KV cache to system RAM viable at 256K?</summary>
+
 No. Moving even 4 of 44 layers to CPU (`-ngl 40`), offloading FFN layers (`-ot`), or placing KV in RAM (`-nkvo`) dropped decode speed by 6x to 37x (from 22.3 tok/s down to 0.6 to 3.6 tok/s).
 
-**How much faster is `Kmic-68/llama.cpp` (`p100-moe`) than upstream `llama.cpp`?**
+</details>
+
+<details>
+<summary>How much faster is <code>Kmic-68/llama.cpp</code> (<code>p100-moe</code>) than upstream <code>llama.cpp</code>?</summary>
+
 1.55x to 2.01x faster on `sm_60` across 0K to 32K prefill and decode. Compiling with extended `GGML_CUDA_FA_QUANTS` also unlocked fast `q8_0/q4_0` FlashAttention, which leaves ~2.4 to 3.1 GiB of VRAM free at 128K even with `Q8_0` or `Q6_K`.
 
-**Which KV cache formats run fast on Pascal?**
+</details>
+
+<details>
+<summary>Which KV cache formats run fast on Pascal?</summary>
+
 `q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0`. Every 5-bit KV format (`q5_0`, `q5_1`) lost roughly 20% prefill speed on `sm_60` because the Pascal FlashAttention fast paths specialize `q8_0` and `q4_0`.
 
-**Does `dflash2` speculative decoding speed up long-context generation?**
+</details>
+
+<details>
+<summary>Does <code>dflash2</code> speculative decoding speed up long-context generation?</summary>
+
 No. It helped at 4K (45.3 to 59.5 tok/s at `n-max=2`), then slowed 32K and 105K decode by 20% to 34%. On `sm_60`, `ggml-cuda/fattn.cu` leaves the in-place quantized VEC kernel whenever `Q->ne[1] > 2`, dequantizing all 44 KV layers to FP16 on every verification step.
 
-**How did `Nanbeige4.1-3B` and 3-bit `IQ3` quants hold up?**
+</details>
+
+<details>
+<summary>How did <code>Nanbeige4.1-3B</code> and 3-bit <code>IQ3</code> quants hold up?</summary>
+
 Poorly. `IQ3_M` and `IQ3_S` dropped to 56.2% on the eval and decoded slower than `Q4_K_M` because the P100 lacks `dp4a`. `Nanbeige4.1-3B` generated tokens 2x to 3x faster, but ignored `enable_thinking=False`, spent 4.3x more tokens per answer, and scored half as well (43.8% vs 87.5%).
 
-**How long does a cold prefill take at long context?**
+</details>
+
+<details>
+<summary>How long does a cold prefill take at long context?</summary>
+
 Because Nanbeige4.3-3B executes 44 full-attention layers with no sliding window and the P100 has no Tensor Cores, cold prefill took ~6 seconds at 4K, ~84 seconds at 32K, ~11 minutes at 105K, and ~24.6 minutes at 160K. Follow-up turns reuse the cached prefix in slot 0.
+
+</details>
 
 ## Summary of top configurations
 
@@ -50,20 +82,23 @@ Because Nanbeige4.3-3B executes 44 full-attention layers with no sliding window 
 
 All numbers above use the custom `p100-moe` FlashAttention build (`build-p100-fa`) with `-ngl 99 -np 1 --fit off --cache-ram 0 -fa on -b 2048` (`-ub 1024` at 128K, `-ub 512` at 256K). Speeds are in tokens/sec (`pp` = prompt processing, `tg` = token generation).
 
-## Why Nanbeige4.3-3B eats so much KV cache
+<details>
+<summary>Why Nanbeige4.3-3B uses so much KV cache (architecture note)</summary>
 
 Nanbeige4.3-3B is a 22-layer looped transformer that executes its physical stack twice per token (`num_loops: 2`), giving an effective depth of 44 full-attention layers with 48 query heads, 8 KV heads, `head_dim = 128`, and no sliding window. Because KV is not shared across loop passes, 128K context requires **22.0 GiB** in FP16 KV alone, and 256K requires **44.0 GiB**.
 
-That makes KV quantization mandatory on a 16 GB GPU. It also explains why cold prefill scales quadratically on a card without Tensor Cores: expect roughly 6 seconds at 4K, 84 seconds at 32K, 11 minutes at 105K, and 24.6 minutes at 160K. Once the prompt is cached in slot 0, multi-turn follow-ups reuse the prefix and respond quickly.
+That makes KV quantization mandatory on a 16 GB GPU and explains the quadratic cold-prefill wall times on a card without Tensor Cores (~6 s at 4K, ~84 s at 32K, ~11 min at 105K, ~24.6 min at 160K). Once a prompt is cached in slot 0, multi-turn follow-ups reuse the prefix.
 
-## Build comparison: `p100-moe` vs upstream `llama.cpp`
+</details>
+
+## Engine builds and 9-way KV cache throughput
 
 ![Engine build speedup and 9-way KV cache throughput on Tesla P100](charts/01_engine_and_kv_speed.png)
 
-I compared two `llama.cpp` sources compiled for `sm_60`:
+`build-p100-fa` ([Kmic-68/llama.cpp](https://github.com/Kmic-68/llama.cpp) `p100-moe`, commit `a85436b` with 9 compiled FlashAttention KV pairs) ran **1.55x to 2.01x faster** than upstream [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) (`master`, commit `2ed8d09`). On `sm_60`, `q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0` all sit in the fast tier, while every 5-bit KV format (`q5_0`, `q5_1`) drops prefill speed by roughly 20%.
 
-- **`build-p100-fa`:** [Kmic-68/llama.cpp](https://github.com/Kmic-68/llama.cpp) (`p100-moe` branch, commit `a85436b`) compiled with 9 FlashAttention KV pairs (`q4_0-q4_0`, `q8_0-q8_0`, `f16-f16`, `bf16-bf16`, `q8_0-q5_1`, `q5_1-q5_1`, `q8_0-q4_0`, `q5_0-q5_0`, `q5_0-q4_0`). See [scripts/build_p100_fa.sh](scripts/build_p100_fa.sh).
-- **`llama-upstream`:** [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) (`master`, commit `2ed8d09`), also tested with extended FlashAttention KV pairs (`build-upstream-fa`) including `f8_e4m3`.
+<details>
+<summary>Engine shootout table (<code>llama-bench</code>, 0K to 32K)</summary>
 
 Measured with `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` (`-fa 1 -ub 1024 -b 2048`):
 
@@ -76,11 +111,12 @@ Measured with `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` (`-fa 1 -ub 1024 -b 2048`
 | `build-upstream-fa` | `f8_e4m3/f8_e4m3` | 747.6 | 40.2 | 210.0 | 23.0 | - | - |
 | Speedup (`p100-fa` vs `upstream`) | `q4_0/q4_0` | 1.12x | 1.55x | 1.83x | 1.60x | 2.01x | 1.57x |
 
-On a P100, `build-p100-fa` is 1.55x to 2.01x faster than upstream `llama.cpp`. Compiling with the extra `GGML_CUDA_FA_QUANTS` pairs also unlocks fast `q8_0/q4_0` FlashAttention, which is missing from the default `p100-moe` build.
+Compiling with the extra `GGML_CUDA_FA_QUANTS` pairs also unlocks fast `q8_0/q4_0` FlashAttention, which is missing from the default `p100-moe` build.
 
-## Tuning knobs and 9-way KV cache shootout
+</details>
 
-### FlashAttention, microbatch (`-ub`), batch (`-b`), and threads (`-t`)
+<details>
+<summary>FlashAttention, microbatch (<code>-ub</code>), batch (<code>-b</code>), and thread (<code>-t</code>) sweep</summary>
 
 Measured with `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` (`build-p100-fa`):
 
@@ -97,7 +133,10 @@ Measured with `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` (`build-p100-fa`):
 
 `-ub 2048` runs slightly slower than `-ub 1024` while doubling `CUDA_Host` RAM to 608 MiB and adding 352 MiB of VRAM overhead. `-ub 1024` peaked on throughput at 128K, while `-ub 512` gave the extra VRAM margin needed for 256K.
 
-### All 9 KV cache formats (`sm_60`)
+</details>
+
+<details>
+<summary>All 9 KV cache formats table (VRAM, speed, and perplexity)</summary>
 
 Speed measured via `llama-bench` (`Q4_K_M`, `-fa 1 -ub 1024`). Perplexity measured via `llama-perplexity` on `Q6_K` over a 50.6 KB non-repeating corpus of docs and Python code (20 chunks, `-c 512`).
 
@@ -113,15 +152,18 @@ Speed measured via `llama-bench` (`Q4_K_M`, `-fa 1 -ub 1024`). Perplexity measur
 | `q5_1 / q5_1` | 8.25 GiB | 16.50 GiB | 804.2 | 55.7 | 298.9 | 25.9 | 24.11 +/- 1.31 | -2.28% | Slow (-20% pp, -19% tg) |
 | `f8_e4m3 / f8_e4m3` (upstream) | 11.00 GiB | 22.00 GiB | 747.6 | 40.2 | 210.0 | 23.0 | 24.85 +/- 1.36 | +0.75% | Upstream only (slow) |
 
-All 5-bit KV formats (`q5_0`, `q5_1`) lose roughly 20% on prefill speed on Pascal. The `sm_60` FlashAttention fast paths specialize `q8_0` and `q4_0`, so `q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0` sit in a strictly faster tier than every 5-bit KV pair.
+</details>
 
-## 128K context (`-c 131072`) server matrix
+## 128K context (`-c 131072`) and `dflash2` speculative decoding
 
 ![Long-context scaling from 4K to 160K and dflash2 speculative decoding crossover](charts/02_context_scaling_and_dflash2.png)
 
-All server tests ran end-to-end over HTTP `/v1/chat/completions` on `build-p100-fa` (unless noted) with `-ngl 99 -np 1 --fit off --cache-ram 0 -fa on`, generating 128 tokens at `temperature=0` with a needle passcode placed at 50% prompt depth.
+Pure-VRAM decode on `Nanbeige4.3-3B` scales linearly with filled context (~46 tok/s at 4K, ~22 at 32K, ~9 at 105K, ~6.3 at 160K) with exact needle retrieval throughout. Because the P100 lacks `dp4a`, 3-bit `IQ3_M` and `IQ3_S` decode slower than both `Q4_K_M` and `Q6_K`. `dflash2` helps at 4K (`59.5 tok/s` at `n-max=2`) and then loses 20% to 34% at 32K to 105K because `ggml-cuda/fattn.cu` (lines 870 to 906) drops out of `BEST_FATTN_KERNEL_VEC` whenever `Q->ne[1] > 2`, dequantizing all 44 KV layers to FP16 on every verification step.
 
-### Weight quants and KV pairs (no drafter)
+<details>
+<summary>Full 128K server matrix (20 weight quant and KV configs, no drafter)</summary>
+
+All server tests ran over HTTP `/v1/chat/completions` on `build-p100-fa` with `-ngl 99 -np 1 --fit off --cache-ram 0 -fa on`, generating 128 tokens at `temperature=0` with a needle passcode at 50% prompt depth.
 
 | Config | Weight size | `-ub` | Idle / peak VRAM | Peak RSS | 4K (`pp` / `tg`) | 32K (`pp` / wall / `tg`) | 32K needle |
 | :--- | ---: | ---: | :---: | ---: | :---: | :---: | :---: |
@@ -146,9 +188,10 @@ All server tests ran end-to-end over HTTP `/v1/chat/completions` on `build-p100-
 | `IQ3_S` + `q8_0/q8_0` | 1.83 GiB | 1024 | 14,029 / 14,549 MiB | 838 MiB | 686.7 / 41.0 | 358.6 (83.7s) / 21.3 | PASS |
 | `Nanbeige4.1-3B Q6_K_M` + `q8_0/q8_0` | 3.01 GiB | 1024 | 7,551 / 7,781 MiB | 852 MiB | 1,536.6 / 86.7 | 1,038.4 (28.9s) / 42.4 | PASS at >=710t |
 
-Because the P100 lacks `dp4a`, 3-bit IQ quants (`IQ3_M`, `IQ3_S`) decode slower than both `Q4_K_M` and `Q6_K` (40.8 to 41.0 tok/s vs 46.2 and 43.0 tok/s). They cost you accuracy and speed at the same time.
+</details>
 
-### Speculative decoding (`dflash2` and `ngram-cache`) at 128K
+<details>
+<summary>Speculative decoding table (<code>dflash2</code> and <code>ngram-cache</code> at 128K)</summary>
 
 | Config (`-ub 512`, `-ctkd q4_0 -ctvd q4_0`) | Peak VRAM | Peak RSS | 4K (`pp` / `tg` / acc) | 32K (`pp` / `tg` / acc) | vs no drafter at 32K |
 | :--- | ---: | ---: | :---: | :---: | :---: |
@@ -164,9 +207,10 @@ Because the P100 lacks `dp4a`, 3-bit IQ quants (`IQ3_M`, `IQ3_S`) decode slower 
 | `Q6_K` `q8/q5_1` + `ngram-cache` | 13,847 MiB | 1,099 MiB | 705.7 / 18.3 (5/56) | 294.2 / 7.6 (36/160) | -63.5% slower |
 | `upstream-fa`: `Q6_K` `q4/q4` + `draft-dflash2` | 12,603 MiB | 1,287 MiB | 555.9 / 30.9 (65/241) | 194.0 / 12.8 (63/250) | -40.2% slower |
 
-Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20% to 34% at 32K to 105K? In `ggml-cuda/fattn.cu` (lines 870 to 906), Pascal `sm_60` only takes the in-place quantized FlashAttention kernel (`BEST_FATTN_KERNEL_VEC`) when `Q->ne[1] <= 2`. Speculative verification evaluates `n_draft + 1 >= 3` query tokens at once, which drops down to `BEST_FATTN_KERNEL_TILE` and dequantizes all 44 layers of KV cache to FP16 on every verification step. At long context, that extra memory traffic dwarfs the acceptance speedup.
+</details>
 
-### Deep filled context (~105K tokens, `105,127` actual)
+<details>
+<summary>Deep ~105K filled-context results (<code>105,127</code> actual tokens)</summary>
 
 | Config (`-c 131072`) | Peak VRAM | Peak RSS | Prefill speed and wall time | Decode at 105K | 105K needle |
 | :--- | ---: | ---: | :---: | ---: | :---: |
@@ -175,11 +219,16 @@ Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20%
 | `Q6_K` + `q4_0/q4_0` + `dflash2` (`n-max=4`) | 15,289 MiB | 1,596 MiB | 156.5 tok/s (11.2 min) | 5.9 tok/s (-34%) | PASS (70/224 acc) |
 | `Q6_K` + `q8_0/q5_1` (no drafter) | 13,703 MiB | 1,027 MiB | 132.8 tok/s at 98K (hit default 600s timeout at 94%) | - | - |
 
+</details>
+
 ## 256K context (`-c 262144`): pure VRAM vs system RAM offload
 
 ![256K context pure 16 GB VRAM vs system RAM offload throughput](charts/03_256k_vram_vs_ram_offload.png)
 
-### Pure 100% VRAM at 256K
+Pure VRAM with `Nanbeige4.3-3B-Q4_K_M` and `q4_0/q4_0` KV fits 256K inside 16 GB with ~690 MiB to spare (15,579 MiB peak VRAM, 922 MiB RSS) and holds 22.3 tok/s at 32K. Every system RAM offload strategy (`-nkvo`, `-ot`, `-ngl 40` down to `-ngl 22`) collapsed decode by **6x to 37x** (0.6 to 3.6 tok/s).
+
+<details>
+<summary>Pure 100% VRAM 256K table (8 configs, tested up to 160K and 220K filled)</summary>
 
 | Config (`-c 262144`, `-ngl 99`) | `-ub` | Idle / peak VRAM | Peak RSS | 4K (`pp` / `tg`) | 32K (`pp` / wall / `tg`) | Deep context (`pp` / wall / `tg`) | Needle |
 | :--- | ---: | :---: | ---: | :---: | :---: | :---: | :---: |
@@ -192,7 +241,10 @@ Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20%
 | `NB4.3 IQ3_S` + `q4_0/q4_0` | 512 | 14,645 / 14,913 MiB | 797 MiB | 605.3 / 40.8 | 357.8 (83.9s) / 21.5 | - | PASS |
 | `NB4.1 Q6_K_M` + `q8_0/q8_0` | 1024 | 11,903 / 12,133 MiB | 883 MiB | 914.3 / 86.6 | 1,041.1 (28.8s) / 44.0 | 64K: 604 / 25.4; 220K: 260.1 (14.1m) / 8.1 | PASS at >=710t |
 
-### System RAM offload at 256K (`-ngl`, `-ot`, `-nkvo`)
+</details>
+
+<details>
+<summary>System RAM offload table at 256K (<code>-nkvo</code>, <code>-ot</code>, <code>-ngl</code>)</summary>
 
 | Strategy (`-c 262144`, `-ub 512`) | Model + KV | Peak VRAM | Peak host RAM | 4K (`pp` / `tg`) | 16K/32K (`pp` / `tg`) | Speed vs pure VRAM |
 | :--- | :--- | ---: | ---: | :---: | :---: | :---: |
@@ -207,13 +259,20 @@ Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20%
 | `-ngl 30` (14 layers on CPU) | `Q4_K_M` + `q5_1/q5_1` | 14,229 MiB | 8,006 MiB | 429.8 / 1.7 | 234.3 / 0.8 (32K) | 28x slower |
 | `-ngl 22` (22 layers on CPU) | `Q4_K_M` + `q8_0/q8_0` | 14,803 MiB | 15,208 MiB | 407.6 / 1.3 | 265.2 / 0.6 (32K) | 37x slower |
 
-Every system RAM offload strategy collapsed decode speed on `Nanbeige4.3-3B`. Moving even 4 of 44 layers to CPU (`-ngl 40`) or keeping KV on GPU while offloading FFN tensors (`-ot`) dropped decode by 6x to 7x (22.3 down to 3.1 to 3.6 tok/s). Pure VRAM with `Q4_K_M` and `q4_0/q4_0` KV fits 256K with ~690 MiB to spare and beats every offload configuration by an order of magnitude.
+</details>
 
 ## Quality, perplexity, and knowledge/reasoning/coding eval
 
 ![Quality, perplexity, and speed across all 8 tested models and quants](charts/04_quality_vs_size_and_speed.png)
 
-Perplexity ran with `llama-perplexity` (`f16` KV, `-c 512`, 20 chunks) on a 50.6 KB non-repeating corpus of documentation and Python stdlib source. The 16-prompt eval covers 6 factual knowledge questions, 5 math and logic problems, and 5 coding/SQL/CUDA/JSON questions at `temperature=0` (see [scripts/eval_quality.py](scripts/eval_quality.py)).
+- **Official `Nanbeige4.3-3B-Q4_K_M` punches above its bit width.** Trained with QAD + Online RL-QAT, it tied `Q8_0` at 14/16 (87.5%) in thinking mode and 11/16 (68.8%) in non-thinking mode, even with `q4_0/q4_0` KV.
+- **Community `IQ3_M` and `IQ3_S` lose on both axes on a P100.** They drop to 9/16 (56.2%), raise perplexity to 25.7 to 26.4, and decode slower than `Q4_K_M` without `dp4a`.
+- **`Nanbeige4.1-3B` looks fast on paper and disappoints in practice.** It ignores `enable_thinking=False`, burns 4.3x more tokens per answer (11,764 vs 2,589 to 2,823 across the 16 prompts), needs at least 710 thinking tokens to return a 4K needle, and scores 43.8% vs 87.5%.
+
+<details>
+<summary>Full perplexity and 16-prompt eval table (all 8 models)</summary>
+
+Perplexity ran with `llama-perplexity` (`f16` KV, `-c 512`, 20 chunks) on a 50.6 KB non-repeating corpus of documentation and Python stdlib source. The 16-prompt eval ran at `temperature=0` via [scripts/eval_quality.py](scripts/eval_quality.py).
 
 | Model and quant | Size | Source | Perplexity (lower is better) | 16-prompt eval (no-think) | 16-prompt eval (thinking) | Thinking tokens |
 | :--- | ---: | :--- | :---: | :---: | :---: | ---: |
@@ -226,11 +285,7 @@ Perplexity ran with `llama-perplexity` (`f16` KV, `-c 512`, 20 chunks) on a 50.6
 | `Nanbeige4.3-3B-IQ3_S` | 1.83 GiB | Community (`maternion`) | 26.43 +/- 1.40 | 9/16 (56.2%) | - | - |
 | `Nanbeige4.1-3B-Q6_K_M` | 3.01 GiB | Community (`Mungert`) | 26.43 +/- 1.54 | N/A (ignores no-think) | 7/16 (43.8%) | 11,764 (4.3x) |
 
-What stood out in the eval:
-
-- **Official `Nanbeige4.3-3B-Q4_K_M` punches above its bit width.** Because Nanbeige Lab trained their official `Q4_K_M` weights with QAD and Online RL-QAT, it tied `Q8_0` at 14/16 (87.5%) in thinking mode and 11/16 (68.8%) in non-thinking mode, even when paired with `q4_0/q4_0` KV cache.
-- **Community `IQ3_M` and `IQ3_S` have no reason to exist on a P100.** They drop to 9/16 (56.2%), raise perplexity to 25.7 to 26.4, and decode slower than `Q4_K_M` without `dp4a`.
-- **`Nanbeige4.1-3B` looks fast on paper and disappoints in practice.** Its 2x to 3x higher tok/s disappears once you notice it ignores `enable_thinking=False`, burns 4.3x more tokens per answer (11,764 vs 2,589 to 2,823 tokens across the 16 prompts), needs at least 710 thinking tokens just to return a 4K needle passcode, and still scores half as well (43.8% vs 87.5%).
+</details>
 
 ## Model files tested
 
@@ -240,69 +295,90 @@ What stood out in the eval:
 
 ## Methodology and reproducing the tests
 
-Every result in the tables above comes from four reproducible stages. The scripts in `scripts/` match the exact prompts, flags, and grading logic used during testing.
+Every number above comes from four reproducible stages in `scripts/` ([build_p100_fa.sh](scripts/build_p100_fa.sh), [bench_long_context.py](scripts/bench_long_context.py), [eval_quality.py](scripts/eval_quality.py)). Expand any section below for what each test runs, what it measures, and what to watch out for.
 
-### 0. Engine build
+<details>
+<summary>0. Engine build (<code>sm_60</code> with 9 FlashAttention KV pairs)</summary>
 
 Both engines were compiled from source for CUDA `sm_60` (`CMAKE_CUDA_ARCHITECTURES=60`, `GGML_CUDA_FA=ON`):
 
 - `build-p100-fa`: [Kmic-68/llama.cpp](https://github.com/Kmic-68/llama.cpp) (`p100-moe`, commit `a85436b`) built with [scripts/build_p100_fa.sh](scripts/build_p100_fa.sh), which passes `-DGGML_CUDA_FA_QUANTS="q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;q8_0-q5_1;q5_1-q5_1;q8_0-q4_0;q5_0-q5_0;q5_0-q4_0"` so every tested KV cache pair has compiled `sm_60` FlashAttention kernels.
 - `llama-upstream` / `build-upstream-fa`: [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) (`master`, commit `2ed8d09`), built with the same flags plus `f8_e4m3-f8_e4m3`.
 
-### 1. Kernel microbenchmarks (`llama-bench`)
+</details>
+
+<details>
+<summary>1. Kernel microbenchmarks (<code>llama-bench</code>)</summary>
 
 - **What it does:** Runs `llama-bench` on `Nanbeige4.3-3B-Q4_K_M` with `-p 1024 -n 128` at context depths `-d 0`, `-d 16384`, and `-d 32768`, varying one parameter at a time: engine binary, FlashAttention (`-fa 0` vs `-fa 1`), microbatch (`-ub 256/512/1024/2048`), batch (`-b 2048/4096`), CPU threads (`-t 4/8/12`), and KV formats (`-ctk`/`-ctv` across all 9 pairs).
 - **What it tests for:** Raw CUDA prefill (`pp1024`) and decode (`tg128`) throughput without HTTP, chat-template, or sampling overhead. This isolates which kernels actually have fast `sm_60` paths (for example, showing the 20% prefill penalty on 5-bit KV and the 1.55x to 2.01x gain of `p100-moe` over upstream).
-- **How to run:**
-  ```bash
-  ./build-p100-fa/bin/llama-bench -m ./Nanbeige4.3-3B-Q4_K_M.gguf \
-    -fa 1 -b 2048 -ub 1024 -ctk q8_0 -ctv q8_0 -p 1024 -n 128 -d 0,16384,32768
-  ```
+- **Command:**
 
-### 2. End-to-end 128K and 256K server matrix and RAM offload tests
+```bash
+./build-p100-fa/bin/llama-bench -m ./Nanbeige4.3-3B-Q4_K_M.gguf \
+  -fa 1 -b 2048 -ub 1024 -ctk q8_0 -ctv q8_0 -p 1024 -n 128 -d 0,16384,32768
+```
+
+</details>
+
+<details>
+<summary>2. End-to-end 128K and 256K server matrix and RAM offload tests</summary>
 
 - **What it does:** [scripts/bench_long_context.py](scripts/bench_long_context.py) launches a fresh `llama-server` instance per configuration (`-np 1 --fit off --cache-ram 0 -fa on`), polls `/health` until loaded, records idle VRAM (`nvidia-smi`) and host RSS (`ps`), and sends `/v1/chat/completions` requests at target lengths (4K, 32K, 105K, 160K, or 220K tokens) with `temperature=0.0` and `max_tokens=128`. Each prompt embeds a unique verification passcode at 50% depth inside filler text and asks for the passcode followed by a short paragraph. After each response, the script records `prompt_per_second`, `predicted_per_second`, wall time, peak VRAM, peak RSS, and whether the passcode appears in `content` (and separately in `reasoning_content`).
 - **What it tests for:** Real memory ceilings under full 128K/256K allocation, cold prefill and deep-context decode scaling, needle retrieval under aggressive KV quantization (`q4_0/q4_0`), speculative decoding impact (`dflash2` and `ngram-cache`) at short vs long context, and the real throughput cost of system RAM offload (`-ngl`, `-ot`, `-nkvo`).
-- **How to run:**
-  ```bash
-  python3 scripts/bench_long_context.py \
-    --server ./build-p100-fa/bin/llama-server \
-    --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
-    --ctx 131072 --ctk q8_0 --ctv q8_0 --ub 1024 \
-    --lengths 4096 32000 105000
-  ```
-  Pass extra flags after `--extra` to test offload or speculative decoding (for example `--extra -ngl 40` or `--extra -nkvo`).
+- **Command:**
 
-### 3. Perplexity across weight and KV quantizations
+```bash
+python3 scripts/bench_long_context.py \
+  --server ./build-p100-fa/bin/llama-server \
+  --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
+  --ctx 131072 --ctk q8_0 --ctv q8_0 --ub 1024 \
+  --lengths 4096 32000 105000
+```
+
+Pass extra flags after `--extra` to test offload or speculative decoding (for example `--extra -ngl 40` or `--extra -nkvo`).
+
+</details>
+
+<details>
+<summary>3. Perplexity across weight and KV quantizations</summary>
 
 - **What it does:** `scripts/eval_quality.py --perplexity-bin ...` builds a ~50 KB non-repeating corpus from local documentation (`README*`) and Python stdlib source (`email/*.py`, `urllib/*.py`), then runs `llama-perplexity` with `-ngl 99 -fa on -c 512 -b 512 -ub 512 --chunks 20`. Weight quants are compared with KV fixed at `f16/f16`; KV formats are compared with weights fixed at `Nanbeige4.3-3B-Q6_K`.
 - **What it tests for:** Relative token-prediction loss across weight quantizations and KV cache quantizations, independent of chat templates or regex grading.
-- **How to run:**
-  ```bash
-  python3 scripts/eval_quality.py \
-    --server ./build-p100-fa/bin/llama-server \
-    --perplexity-bin ./build-p100-fa/bin/llama-perplexity \
-    --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
-    --ctk f16 --ctv f16
-  ```
-  Pass `--corpus /path/to/text.txt` if you want an identical corpus across different machines or operating systems.
+- **Command:**
 
-### 4. 16-prompt knowledge, reasoning, and coding eval
+```bash
+python3 scripts/eval_quality.py \
+  --server ./build-p100-fa/bin/llama-server \
+  --perplexity-bin ./build-p100-fa/bin/llama-perplexity \
+  --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
+  --ctk f16 --ctv f16
+```
+
+Pass `--corpus /path/to/text.txt` if you want an identical corpus across different machines or operating systems.
+
+</details>
+
+<details>
+<summary>4. 16-prompt knowledge, reasoning, and coding eval</summary>
 
 - **What it does:** [scripts/eval_quality.py](scripts/eval_quality.py) runs 16 deterministic (`temperature=0.0`) prompts over `/v1/chat/completions` and grades each `content` response by regex: 6 factual knowledge questions (`K1` to `K6`: history, chemistry, biology, algorithms, geography, physics), 5 reasoning problems (`R1` to `R5`: multiplication, algebra, probability, syllogism, number sequence), and 5 technical prompts (`C1` to `C5`: Python evaluation, bitwise shift, SQL, CUDA warp size, strict JSON). Each model is tested in non-thinking mode (`enable_thinking=False`, `max_tokens=128`) and thinking mode (`enable_thinking=True`, `max_tokens=1024`), while summing total generated tokens.
 - **What it tests for:** Practical accuracy regressions across quants and KV types, instruction following (including strict formatting like raw JSON), whether a model respects `enable_thinking=False`, and how many thinking tokens it spends to reach an answer.
-- **How to run:**
-  ```bash
-  python3 scripts/eval_quality.py \
-    --server ./build-p100-fa/bin/llama-server \
-    --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
-    --ctk q8_0 --ctv q8_0 --thinking
-  ```
-  Omit `--thinking` for the non-thinking pass.
+- **Command:**
 
-### What to look out for when reproducing
+```bash
+python3 scripts/eval_quality.py \
+  --server ./build-p100-fa/bin/llama-server \
+  --model ./Nanbeige4.3-3B-Q4_K_M.gguf \
+  --ctk q8_0 --ctv q8_0 --thinking
+```
 
-These are the specific measurement traps and confounders observed during testing:
+Omit `--thinking` for the non-thinking pass.
+
+</details>
+
+<details>
+<summary>What to look out for when reproducing (8 measurement caveats)</summary>
 
 - **Never run perplexity on repeated synthetic text.** An earlier pass using repeated filler blocks collapsed `Nanbeige4.1-3B` perplexity to ~1.16 and distorted the quant ranking with wide error bars. Only a non-repeating real text/code corpus produced clean separation. Absolute PPL values depend on the exact corpus, so keep the same `--corpus` file when comparing models across machines.
 - **Lock `llama-server` memory and timeout flags.** Default `--cache-ram 8192` copies multi-GB KV snapshots to host RAM on request switches; default multi-slot allocation multiplies KV size; `--fit on` can silently offload layers or fail to measure draft models; `-ub 2048` adds 352 MiB VRAM and doubles `CUDA_Host` to 608 MiB without speeding up prefill; and the default 600-second HTTP timeout drops cold 100K+ prefills partway through (as happened at 94% on the 98K `q8_0/q5_1` run).
@@ -312,3 +388,5 @@ These are the specific measurement traps and confounders observed during testing
 - **Watch for models that ignore `enable_thinking=False`.** `Nanbeige4.1-3B` ignored `enable_thinking=False` and burned 700+ thinking tokens before emitting final `content`. Under `max_tokens=128`, it scores 0/16 and misses the 4K needle in `content`, even though it retrieves the needle once given `max_tokens=1536`. Always inspect `reasoning_content` and `completion_tokens` alongside `content`.
 - **Wait for full process exit between sweep runs.** Running many configs back to back on the same port can race against a previous `llama-server` that has not released the socket yet, producing false `0/16` scores or `LOAD_FAIL` entries. Verify the previous process is dead before polling `/health`.
 - **Treat the 16-prompt eval as a regression check, not a leaderboard.** With 16 items, a 1-question flip is 6.25%. Use it alongside perplexity and needle retrieval to catch real drops (like `IQ3` at 56.2% or `Nanbeige4.1-3B` at 43.8%), not to over-interpret tiny differences.
+
+</details>
