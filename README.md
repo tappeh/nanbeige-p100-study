@@ -32,6 +32,8 @@ That makes KV quantization mandatory on a 16 GB GPU. It also explains why cold p
 
 ## Build comparison: `p100-moe` vs upstream `llama.cpp`
 
+![Engine build speedup and 9-way KV cache throughput on Tesla P100](charts/01_engine_and_kv_speed.png)
+
 I compared two `llama.cpp` sources compiled for `sm_60`:
 
 - **`build-p100-fa`:** [Kmic-68/llama.cpp](https://github.com/Kmic-68/llama.cpp) (`p100-moe` branch, commit `a85436b`) compiled with 9 FlashAttention KV pairs (`q4_0-q4_0`, `q8_0-q8_0`, `f16-f16`, `bf16-bf16`, `q8_0-q5_1`, `q5_1-q5_1`, `q8_0-q4_0`, `q5_0-q5_0`, `q5_0-q4_0`). See [scripts/build_p100_fa.sh](scripts/build_p100_fa.sh).
@@ -88,6 +90,8 @@ Speed measured via `llama-bench` (`Q4_K_M`, `-fa 1 -ub 1024`). Perplexity measur
 All 5-bit KV formats (`q5_0`, `q5_1`) lose roughly 20% on prefill speed on Pascal. The `sm_60` FlashAttention fast paths specialize `q8_0` and `q4_0`, so `q8_0/q8_0`, `q8_0/q4_0`, and `q4_0/q4_0` sit in a strictly faster tier than every 5-bit KV pair.
 
 ## 128K context (`-c 131072`) server matrix
+
+![Long-context scaling from 4K to 160K and dflash2 speculative decoding crossover](charts/02_context_scaling_and_dflash2.png)
 
 All server tests ran end-to-end over HTTP `/v1/chat/completions` on `build-p100-fa` (unless noted) with `-ngl 99 -np 1 --fit off --cache-ram 0 -fa on`, generating 128 tokens at `temperature=0` with a needle passcode placed at 50% prompt depth.
 
@@ -147,6 +151,8 @@ Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20%
 
 ## 256K context (`-c 262144`): pure VRAM vs system RAM offload
 
+![256K context pure 16 GB VRAM vs system RAM offload throughput](charts/03_256k_vram_vs_ram_offload.png)
+
 ### Pure 100% VRAM at 256K
 
 | Config (`-c 262144`, `-ngl 99`) | `-ub` | Idle / peak VRAM | Peak RSS | 4K (`pp` / `tg`) | 32K (`pp` / wall / `tg`) | Deep context (`pp` / wall / `tg`) | Needle |
@@ -178,6 +184,8 @@ Why does `dflash2` help at 4K (`59.5 tok/s` with `n-max=2`) and then hurt by 20%
 Every system RAM offload strategy collapsed decode speed on `Nanbeige4.3-3B`. Moving even 4 of 44 layers to CPU (`-ngl 40`) or keeping KV on GPU while offloading FFN tensors (`-ot`) dropped decode by 6x to 7x (22.3 down to 3.1 to 3.6 tok/s). Pure VRAM with `Q4_K_M` and `q4_0/q4_0` KV fits 256K with ~690 MiB to spare and beats every offload configuration by an order of magnitude.
 
 ## Quality, perplexity, and knowledge/reasoning/coding eval
+
+![Quality, perplexity, and speed across all 8 tested models and quants](charts/04_quality_vs_size_and_speed.png)
 
 Perplexity ran with `llama-perplexity` (`f16` KV, `-c 512`, 20 chunks) on a 50.6 KB non-repeating corpus of documentation and Python stdlib source. The 16-prompt eval covers 6 factual knowledge questions, 5 math and logic problems, and 5 coding/SQL/CUDA/JSON questions at `temperature=0` (see [scripts/eval_quality.py](scripts/eval_quality.py)).
 
